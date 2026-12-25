@@ -1639,6 +1639,20 @@ define([
                     autostart = autostart.concat(val || []);
                 }
 
+                for (var ai = 0; ai < arr.length; ai++) {
+                    var plugCfg = arr[ai];
+                    if (!plugCfg || !plugCfg.guid) continue;
+                    var firstVar = plugCfg.variations && plugCfg.variations[0];
+                    var wantsAuto = plugCfg.autostart === true || (firstVar && firstVar.autostart === true);
+                    if (!wantsAuto) continue;
+                    var supports = firstVar && firstVar.EditorsSupport;
+                    if (!supports || !this.editor || supports.indexOf(this.editor) !== -1) {
+                        if (autostart.indexOf(plugCfg.guid) === -1) {
+                            autostart.push(plugCfg.guid);
+                        }
+                    }
+                }
+
                 this.autostart = autostart;
                 this.parsePlugins(arr, false);
             }

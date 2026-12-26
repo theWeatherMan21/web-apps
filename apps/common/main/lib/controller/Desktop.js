@@ -88,7 +88,7 @@ define([
             if (!prefs || (!force && !prefs._updatedAt)) {
                 return;
             }
-            var stamp = String(prefs._updatedAt || Date.now());
+            var stamp = 'v2:' + String(prefs._updatedAt || Date.now());
             if (!force) {
                 try {
                     if (Common.localStorage && Common.localStorage.getItem('dc-prefs-synced-at') === stamp) {
@@ -188,7 +188,7 @@ define([
             if (prefs.maxIterations !== undefined) ls.setItem('sse-settings-max-iterations', String(prefs.maxIterations));
             if (prefs.maxChange !== undefined) ls.setItem('sse-settings-max-change', String(prefs.maxChange));
             if (prefs.r1c1 !== undefined) ls.setItem('sse-settings-r1c1', boolToNum(prefs.r1c1));
-            if (prefs.smoothScroll !== undefined) ls.setItem('sse-settings-smooth-scroll', prefs.smoothScroll ? 0 : 1);
+            setItemBoth('sse-settings-smooth-scroll', boolToNum(prefs.smoothScroll !== undefined ? prefs.smoothScroll : true));
             if (prefs.cellAutoComplete !== undefined) ls.setItem('sse-settings-cell-autocomplete', boolToNum(prefs.cellAutoComplete));
             if (prefs.functionTooltip !== undefined) setItemBoth('sse-settings-function-tooltip', boolToNum(prefs.functionTooltip));
             if (prefs.pasteButton !== undefined) {
@@ -425,6 +425,7 @@ define([
                     if (prefs.showZeros !== undefined && api.asc_setShowZeros) api.asc_setShowZeros(!!prefs.showZeros);
                     if (prefs.showHScroll !== undefined && api.asc_SetShowHorizontalScroll) api.asc_SetShowHorizontalScroll(!!prefs.showHScroll);
                     if (prefs.showVScroll !== undefined && api.asc_SetShowVerticalScroll) api.asc_SetShowVerticalScroll(!!prefs.showVScroll);
+                    if (prefs.smoothScroll !== undefined && api.asc_SetSmoothScrolling) api.asc_SetSmoothScrolling(!!prefs.smoothScroll);
                     if (prefs.date1904 !== undefined && api.asc_setDate1904) api.asc_setDate1904(!!prefs.date1904);
                     if (api.asc_GetCalcSettings && api.asc_UpdateCalcSettings) {
                         var cs = api.asc_GetCalcSettings();

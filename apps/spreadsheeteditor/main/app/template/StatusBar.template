@@ -10,6 +10,14 @@
             <button id="status-btn-tabslist" type="button" class="btn small btn-toolbar dropdown-toggle" data-toggle="dropdown" data-hint="0" data-hint-direction="top" data-hint-offset="small" data-hint-title="N"><i class="icon toolbar__icon btn-sheet-list" aria-hidden="true">&nbsp;</i></button>
         </div>
     </div>
+    <div id="status-dc-calc-box" class="status-group cnt-flex-center" style="display:none;">
+        <div class="separator short"></div>
+        <button id="status-dc-calc-btn" type="button" title="点击或按 F9 重新计算整个工作簿">手动计算 · 重算 (F9)</button>
+    </div>
+    <div id="status-dc-autosave-box" class="status-group cnt-flex-center">
+        <div class="separator short"></div>
+        <label id="status-dc-autosave-label" class="status-label"></label>
+    </div>
     <div id="status-zoom-box" class="status-group cnt-flex-center">
         <div class="separator short"></div>
         <button id="status-btn-zoomdown" type="button" class="btn small btn-toolbar"><i class="icon toolbar__icon btn-zoomdown" aria-hidden="true">&nbsp;</i></button>

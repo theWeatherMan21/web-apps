@@ -1122,6 +1122,38 @@ define([
                     if (Common.localStorage.getItem('sse-settings-show-zeros') !== null && me.api.asc_setShowZeros) {
                         me.api.asc_setShowZeros(Common.localStorage.getBool('sse-settings-show-zeros', true));
                     }
+                    if (Common.localStorage.getItem('sse-settings-show-hscroll') !== null && me.api.asc_SetShowHorizontalScroll) {
+                        me.api.asc_SetShowHorizontalScroll(Common.localStorage.getBool('sse-settings-show-hscroll', true));
+                    }
+                    if (Common.localStorage.getItem('sse-settings-show-vscroll') !== null && me.api.asc_SetShowVerticalScroll) {
+                        me.api.asc_SetShowVerticalScroll(Common.localStorage.getBool('sse-settings-show-vscroll', true));
+                    }
+                    if (Common.localStorage.getItem('sse-settings-date-1904') !== null && me.api.asc_setDate1904) {
+                        me.api.asc_setDate1904(Common.localStorage.getBool('sse-settings-date-1904', false));
+                    }
+                    if (me.api.asc_GetCalcSettings && me.api.asc_UpdateCalcSettings) {
+                        var _dcIter = Common.localStorage.getItem('sse-settings-iterative-calc');
+                        var _dcMaxIt = Common.localStorage.getItem('sse-settings-max-iterations');
+                        var _dcMaxCh = Common.localStorage.getItem('sse-settings-max-change');
+                        if (_dcIter !== null || _dcMaxIt !== null || _dcMaxCh !== null) {
+                            var _cs = me.api.asc_GetCalcSettings();
+                            if (_cs) {
+                                if (_dcIter !== null) _cs.asc_setIterativeCalc(Common.localStorage.getBool('sse-settings-iterative-calc', false));
+                                if (_dcMaxIt !== null) _cs.asc_setMaxIterations(parseInt(_dcMaxIt, 10) || 100);
+                                if (_dcMaxCh !== null) _cs.asc_setMaxChange(parseFloat(_dcMaxCh) || 0.001);
+                                me.api.asc_UpdateCalcSettings(_cs);
+                            }
+                        }
+                    }
+                    if (Common.localStorage.getItem('sse-settings-spellcheck-as-you-type') !== null && me.api.asc_setSpellCheck) {
+                        me.api.asc_setSpellCheck(Common.localStorage.getBool('sse-settings-spellcheck-as-you-type', true));
+                    }
+                    var _dcDocUrl = me.editorConfig && me.editorConfig.document && me.editorConfig.document.url;
+                    var _dcDefFont = Common.localStorage.getItem('sse-settings-default-font');
+                    var _dcDefSize = Common.localStorage.getItem('sse-settings-default-fontsize');
+                    if ((!_dcDocUrl || _dcDocUrl === '_offline_') && (_dcDefFont || _dcDefSize) && me.api.asc_setWorkbookDefaultFont) {
+                        me.api.asc_setWorkbookDefaultFont(_dcDefFont, _dcDefSize);
+                    }
                     Common.UI.FeaturesManager.canChange('spellcheck') && spellcheckController.setApi(me.api).setMode(me.appOptions);
 
                     if (me.appOptions.canForcesave) {// use asc_setIsForceSaveOnUserSave only when customization->forcesave = true

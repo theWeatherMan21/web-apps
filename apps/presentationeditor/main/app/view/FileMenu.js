@@ -465,6 +465,16 @@ define([
             isVisible = this.mode.canSuggest;
             this.miSuggest[isVisible ?'show':'hide']();
 
+            if (this.mode.isDesktopApp && this.mode.isOffline) {
+                this.miDownload && this.miDownload.hide();
+                this.miSaveCopyAs && this.miSaveCopyAs.hide();
+                this.miRename && this.miRename.hide();
+                this.miAccess && this.miAccess.hide();
+                this.miHistory && this.miHistory.hide();
+                this.miHelp && this.miHelp.hide();
+                this.miSuggest && this.miSuggest.hide();
+            }
+
             if (!this.customizationDone) {
                 this.customizationDone = true;
                 this.mode.canBack && this.mode.customization.goback.text && typeof this.mode.customization.goback.text === 'string' && this.miBack.setCaption(this.mode.customization.goback.text);

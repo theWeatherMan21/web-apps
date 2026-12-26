@@ -1367,8 +1367,28 @@ define([
                     value = Common.localStorage.getBool("de-settings-spellcheck", value);
                     Common.Utils.InternalSettings.set("de-settings-spellcheck", value);
                 }
+                if (Common.localStorage.getItem("de-settings-spellcheck-as-you-type") !== null) {
+                    value = Common.localStorage.getBool("de-settings-spellcheck-as-you-type", value);
+                }
                 me.api.asc_setSpellCheck(value);
                 Common.NotificationCenter.trigger('spelling:turn', value ? 'on' : 'off', true); // only toggle buttons
+
+                // Apply default font/size only to brand-new blank documents (never mutate existing files)
+                try {
+                    var _deUrl = me.editorConfig && me.editorConfig.document && me.editorConfig.document.url;
+                    var _deFont = Common.localStorage.getItem("de-settings-default-font");
+                    var _deSize = parseFloat(Common.localStorage.getItem("de-settings-default-fontsize"));
+                    var _isPristine = (!_deUrl || _deUrl === '_offline_') && me.api.asc_isDocumentModified && !me.api.asc_isDocumentModified();
+                    if (_isPristine && (_deFont || (!isNaN(_deSize) && _deSize > 0))) {
+                        var _fnApply = function () {
+                            try {
+                                if (_deFont && me.api.put_TextPrFontName) me.api.put_TextPrFontName(_deFont);
+                                if (!isNaN(_deSize) && _deSize >= 6 && _deSize <= 72 && me.api.put_TextPrFontSize) me.api.put_TextPrFontSize(_deSize);
+                            } catch (_e) {}
+                        };
+                        setTimeout(_fnApply, 0);
+                    }
+                } catch (_e) {}
 
                 if (Common.UI.FeaturesManager.canChange('spellcheck')) { // get settings for spellcheck from local storage
                     value = Common.localStorage.getBool("de-spellcheck-ignore-uppercase-words", true);

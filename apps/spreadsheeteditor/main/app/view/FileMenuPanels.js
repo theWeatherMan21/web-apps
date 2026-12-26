@@ -413,6 +413,9 @@ define([], function () {
                     '<td colspan="2"><div id="fms-chb-show-vscroll"></div></td>',
                 '</tr>',
                 '<tr class="edit">',
+                    '<td colspan="2" class="dc-section-heading">视图与显示</td>',
+                '</tr>',
+                '<tr class="edit">',
                     '<td colspan="2"><div id="fms-chb-show-gridlines"></div></td>',
                 '</tr>',
                 '<tr class="edit">',
@@ -423,6 +426,9 @@ define([], function () {
                 '</tr>',
                 '<tr class="edit">',
                     '<td colspan="2"><div id="fms-chb-show-zeros"></div></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td colspan="2" class="dc-section-heading">编辑、自动保存与计算</td>',
                 '</tr>',
                 '<tr class="edit">',
                     '<td><label><%= scope.strEnterDirection %></label></td>',
@@ -1693,8 +1699,10 @@ define([], function () {
                 }
                 if (this.cmbAutoSaveInterval) {
                     var _ivVal = String(this.cmbAutoSaveInterval.getValue() || '5');
+                    var _ivNum = parseInt(_ivVal, 10);
                     Common.localStorage.setItem('sse-settings-autosave-interval', _ivVal);
-                    Common.Controllers.Desktop && Common.Controllers.Desktop.updateAutoSaveTimer && Common.Controllers.Desktop.updateAutoSaveTimer(parseInt(_ivVal, 10));
+                    Common.Controllers.Desktop && Common.Controllers.Desktop.updateAutoSaveTimer && Common.Controllers.Desktop.updateAutoSaveTimer(_ivNum);
+                    Common.NotificationCenter && Common.NotificationCenter.trigger('doccenter:autosave:changed', _ivNum);
                 }
                 if (this.cmbDefaultFont) {
                     Common.localStorage.setItem('sse-settings-default-font', String(this.cmbDefaultFont.getValue() || 'Aptos'));
@@ -1706,6 +1714,7 @@ define([], function () {
                     var _cmVal = String(this.cmbCalcMode.getValue() || 'auto');
                     Common.localStorage.setItem('sse-settings-calc-mode', _cmVal);
                     this.api.asc_setManualCalcMode && this.api.asc_setManualCalcMode(_cmVal === 'manual');
+                    Common.NotificationCenter && Common.NotificationCenter.trigger('doccenter:calcmode:changed', _cmVal === 'manual');
                 }
             }
         },

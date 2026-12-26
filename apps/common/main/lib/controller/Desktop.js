@@ -214,6 +214,123 @@ define([
             if (prefs.tabBackground) {
                 setItemBoth('settings-tab-background', String(prefs.tabBackground));
             }
+            // Typography & rendering
+            if (prefs.chineseFontSizes !== undefined) {
+                setBoolBoth('de-settings-western-font-size', !prefs.chineseFontSizes);
+            }
+            if (prefs.fontRenderMode !== undefined) {
+                var frm = parseInt(prefs.fontRenderMode, 10);
+                if (!isNaN(frm)) {
+                    setItemBoth('sse-settings-fontrender', frm);
+                    setItemBoth('de-settings-fontrender', frm);
+                    setItemBoth('pe-settings-fontrender', frm);
+                }
+            }
+            if (prefs.fontCacheMode !== undefined) {
+                var fcm = boolToNum(prefs.fontCacheMode);
+                setItemBoth('sse-settings-cachemode', fcm);
+                setItemBoth('de-settings-cachemode', fcm);
+                setItemBoth('pe-settings-cachemode', fcm);
+            }
+            // Appearance: dark content canvas, compact ribbon, Quick Access Toolbar
+            if (prefs.darkContentCanvas !== undefined) {
+                ls.setItem('content-theme', prefs.darkContentCanvas ? 'dark' : 'light');
+            }
+            if (prefs.compactToolbar !== undefined) {
+                setBoolBoth('sse-compact-toolbar', !!prefs.compactToolbar);
+                setBoolBoth('de-compact-toolbar', !!prefs.compactToolbar);
+                setBoolBoth('pe-compact-toolbar', !!prefs.compactToolbar);
+            }
+            ['sse', 'de', 'pe'].forEach(function (p) {
+                if (prefs.qatSave !== undefined) ls.setBool(p + '-quick-access-save', !!prefs.qatSave);
+                if (prefs.qatUndo !== undefined) ls.setBool(p + '-quick-access-undo', !!prefs.qatUndo);
+                if (prefs.qatRedo !== undefined) ls.setBool(p + '-quick-access-redo', !!prefs.qatRedo);
+                if (prefs.qatPrint !== undefined) ls.setBool(p + '-quick-access-print', !!prefs.qatPrint);
+                if (prefs.qatQuickPrint !== undefined) ls.setBool(p + '-quick-access-quick-print', !!prefs.qatQuickPrint);
+            });
+            // View & Display
+            if (prefs.showStatusBar !== undefined) {
+                setBoolBoth('sse-hidden-status', !prefs.showStatusBar);
+                setBoolBoth('de-hidden-status', !prefs.showStatusBar);
+                setBoolBoth('pe-hidden-status', !prefs.showStatusBar);
+            }
+            if (prefs.compactStatusBar !== undefined) setBoolBoth('sse-compact-statusbar', !!prefs.compactStatusBar);
+            if (prefs.showRulers !== undefined) {
+                setBoolBoth('de-hidden-rulers', !prefs.showRulers);
+                setBoolBoth('pe-hidden-rulers', !prefs.showRulers);
+            }
+            if (prefs.showParaMarks !== undefined) ls.setItem('de-show-hiddenchars', !!prefs.showParaMarks);
+            if (prefs.showTableGridlines !== undefined) ls.setItem('de-show-tableline', !!prefs.showTableGridlines);
+            if (prefs.showSnapLines !== undefined) {
+                setBoolBoth('de-settings-showsnaplines', !!prefs.showSnapLines);
+                setBoolBoth('pe-settings-showsnaplines', !!prefs.showSnapLines);
+            }
+            if (prefs.disableSlideAnimPreview !== undefined) setBoolBoth('pe-animation-no-auto-preview', !!prefs.disableSlideAnimPreview);
+            // Editing & Paste
+            if (prefs.autoExpandNewRows !== undefined) setBoolBoth('sse-settings-autoformat-new-rows', !!prefs.autoExpandNewRows);
+            if (prefs.copyImageWithCells !== undefined) setBoolBoth('sse-settings-image-copying', !!prefs.copyImageWithCells);
+            if (prefs.wordCompatibleLayout !== undefined) setBoolBoth('de-settings-compatible', !!prefs.wordCompatibleLayout);
+            if (prefs.numeralStyle !== undefined) {
+                var ns = parseInt(prefs.numeralStyle, 10);
+                if (!isNaN(ns)) setItemBoth('de-settings-numeral', ns);
+            }
+            // AutoCorrect & AutoFormat As You Type
+            if (prefs.autoSmartQuotes !== undefined) {
+                setBoolBoth('de-settings-autoformat-smart-quotes', !!prefs.autoSmartQuotes);
+                setBoolBoth('pe-settings-autoformat-smart-quotes', !!prefs.autoSmartQuotes);
+            }
+            if (prefs.autoHyphens !== undefined) {
+                setBoolBoth('de-settings-autoformat-hyphens', !!prefs.autoHyphens);
+                setBoolBoth('pe-settings-autoformat-hyphens', !!prefs.autoHyphens);
+            }
+            if (prefs.autoHyperlinks !== undefined) {
+                setBoolBoth('de-settings-autoformat-hyperlink', !!prefs.autoHyperlinks);
+                setBoolBoth('pe-settings-autoformat-hyperlink', !!prefs.autoHyperlinks);
+                setBoolBoth('sse-settings-autoformat-hyperlink', !!prefs.autoHyperlinks);
+            }
+            if (prefs.autoBulletedLists !== undefined) {
+                setBoolBoth('de-settings-autoformat-bulleted', !!prefs.autoBulletedLists);
+                setBoolBoth('pe-settings-autoformat-bulleted', !!prefs.autoBulletedLists);
+            }
+            if (prefs.autoNumberedLists !== undefined) {
+                setBoolBoth('de-settings-autoformat-numbered', !!prefs.autoNumberedLists);
+                setBoolBoth('pe-settings-autoformat-numbered', !!prefs.autoNumberedLists);
+            }
+            if (prefs.autoCapSentence !== undefined) {
+                setBoolBoth('de-settings-autoformat-fl-sentence', !!prefs.autoCapSentence);
+                setBoolBoth('pe-settings-autoformat-fl-sentence', !!prefs.autoCapSentence);
+            }
+            if (prefs.autoCapTableCells !== undefined) {
+                setBoolBoth('de-settings-autoformat-fl-cells', !!prefs.autoCapTableCells);
+                setBoolBoth('pe-settings-autoformat-fl-cells', !!prefs.autoCapTableCells);
+            }
+            if (prefs.autoDoubleSpacePeriod !== undefined) {
+                setBoolBoth('de-settings-autoformat-double-space', !!prefs.autoDoubleSpacePeriod);
+                setBoolBoth('pe-settings-autoformat-double-space', !!prefs.autoDoubleSpacePeriod);
+            }
+            // CSV / TXT Encoding & Delimiter
+            if (prefs.csvEncoding !== undefined) {
+                var enc = parseInt(prefs.csvEncoding, 10);
+                if (!isNaN(enc)) {
+                    ls.setItem('sse-settings-csv-encoding', String(enc));
+                    ls.setItem('de-settings-open-encoding', String(enc));
+                }
+            }
+            if (prefs.csvDelimiter !== undefined) {
+                var delim = parseInt(prefs.csvDelimiter, 10);
+                if (!isNaN(delim)) {
+                    ls.setItem('sse-settings-csv-delimiter', JSON.stringify([delim]));
+                }
+            }
+            // Review & Comments
+            if (prefs.showLiveComments !== undefined) {
+                setItemBoth('sse-settings-livecomment', boolToNum(prefs.showLiveComments));
+                setItemBoth('de-settings-livecomment', boolToNum(prefs.showLiveComments));
+            }
+            if (prefs.showResolvedComments !== undefined) {
+                setItemBoth('sse-settings-resolvedcomment', boolToNum(prefs.showResolvedComments));
+                setItemBoth('de-settings-resolvedcomment', boolToNum(prefs.showResolvedComments));
+            }
             ls.setItem('dc-prefs-synced-at', stamp);
             ls.save && ls.save();
         }
@@ -253,9 +370,30 @@ define([
             } catch (_e) {}
 
             try {
+                if (prefs.darkContentCanvas !== undefined) {
+                    var isDarkChrome = document.body.classList.contains('theme-type-dark');
+                    var wantDarkCanvas = !!(isDarkChrome && prefs.darkContentCanvas);
+                    if (Common.UI && Common.UI.Themes && typeof Common.UI.Themes.setContentTheme === 'function') {
+                        Common.UI.Themes.setContentTheme(prefs.darkContentCanvas ? 'dark' : 'light');
+                    } else {
+                        document.body.classList.toggle('content-theme-dark', wantDarkCanvas);
+                    }
+                }
+                if (prefs.showStatusBar !== undefined) {
+                    var $sb = $('#statusbar');
+                    if ($sb.length) $sb[prefs.showStatusBar ? 'show' : 'hide']();
+                }
+            } catch (_e) {}
+
+            try {
                 var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
                 var api = mainCtrl && mainCtrl.api;
                 if (!api) return;
+
+                if (prefs.fontRenderMode !== undefined && api.asc_setFontRenderingMode) {
+                    var liveFrm = parseInt(prefs.fontRenderMode, 10);
+                    if (!isNaN(liveFrm)) api.asc_setFontRenderingMode(liveFrm);
+                }
 
                 if (window.SSE) {
                     if (prefs.showGridlines !== undefined && api.asc_setDisplayGridlines) api.asc_setDisplayGridlines(!!prefs.showGridlines);
@@ -297,6 +435,16 @@ define([
                         sp.put_IgnoreWordsInUppercase(prefs.ignoreUppercase !== false);
                         sp.put_IgnoreWordsWithNumbers(prefs.ignoreNumbers !== false);
                         api.asc_setSpellCheckSettings(sp);
+                    }
+                    if (prefs.showParaMarks !== undefined && api.put_ShowParaMarks) {
+                        api.put_ShowParaMarks(!!prefs.showParaMarks);
+                    }
+                    if (prefs.showTableGridlines !== undefined && api.put_ShowTableEmptyLine) {
+                        api.put_ShowTableEmptyLine(!!prefs.showTableGridlines);
+                    }
+                    if (prefs.numeralStyle !== undefined && api.asc_setNumeralType) {
+                        var liveNs = parseInt(prefs.numeralStyle, 10);
+                        if (!isNaN(liveNs)) api.asc_setNumeralType(liveNs);
                     }
                 }
             } catch (_e) {}

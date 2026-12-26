@@ -883,7 +883,8 @@ define([], function () {
         },
         
         onHelp: function() {
-            window.open('https://api.onlyoffice.com/docs/plugin-and-macros/macros/getting-started/', '_blank')
+            var url = '{{PLUGIN_LINK_MACROS}}';
+            if (url && !/^\{\{/.test(url)) window.open(url, '_blank');
         },
         onBtnClick: function(event) {
             this._handleInput(event.currentTarget.attributes['result'].value);

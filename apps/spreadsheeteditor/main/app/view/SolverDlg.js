@@ -282,7 +282,8 @@ define([
             var lblNotSupported = $window.find('#solver-dlg-not-supported');
             lblNotSupported.html(this.textNotSupported.replace(/%1/g, '<span class="link">' + this.textTellUs + '</span>'));
             lblNotSupported.find('span').on('click', function (e) {
-                window.open('{{SUGGEST_URL}}', "_blank");
+                var url = '{{SUGGEST_URL}}';
+                if (url) window.open(url, "_blank");
             });
 
             this.btnOk = _.find(this.getFooterButtons(), function (item) {

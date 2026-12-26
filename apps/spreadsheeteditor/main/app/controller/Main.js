@@ -734,7 +734,8 @@ define([
             },
 
             onSuggest: function() {
-                window.open('{{SUGGEST_URL}}', "_blank");
+                var url = '{{SUGGEST_URL}}';
+                if (url) window.open(url, "_blank");
             },
 
             closeEditor: function() {
@@ -1298,9 +1299,9 @@ define([
                         buttons: buttons,
                         primary: primary,
                         callback: function(btn) {
-                            if (btn == 'buynow')
+                            if (btn == 'buynow' && '{{PUBLISHER_URL}}')
                                 window.open('{{PUBLISHER_URL}}', "_blank");
-                            else if (btn == 'contact')
+                            else if (btn == 'contact' && '{{SALES_EMAIL}}')
                                 window.open('mailto:{{SALES_EMAIL}}', "_blank");
                         }
                     });

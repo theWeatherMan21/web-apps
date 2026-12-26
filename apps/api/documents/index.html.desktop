@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>ONLYOFFICE Documents</title>
+    <title>McAllister Doc Center</title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=IE8"/>
     <meta name="description" content="" />
@@ -105,10 +105,8 @@
             function getEditorConfig(urlParams) {
                 return {
                     customization   : {
-                        goback: { url: "onlyoffice.com" }
-                        , feedback: {
-                            url: "https://helpdesk.onlyoffice.com/?desktop=true"
-                        }
+                        goback: { url: "doccenter.local" }
+                        , feedback: false
                         , uiTheme: urlParams["uitheme"]
                     },
                     mode            : urlParams["mode"] || 'edit',

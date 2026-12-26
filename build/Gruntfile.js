@@ -68,67 +68,69 @@ module.exports = function(grunt) {
         return !!string && !!iconv_lite ? iconv_lite.encode(string,encoding) : string;
     };
 
+    let _val = (key, fallback) => process.env[key] !== undefined ? _encode(process.env[key]) : fallback;
+
     global.jsreplacements = [
                 {
                     from: /\{\{SUPPORT_EMAIL\}\}/g,
-                    to: _encode(process.env.SUPPORT_EMAIL) || 'support@onlyoffice.com'
+                    to: _val('SUPPORT_EMAIL', 'support@onlyoffice.com')
                 },{
                     from: /\{\{SUPPORT_URL\}\}/g,
-                    to: _encode(process.env.SUPPORT_URL) || 'https://support.onlyoffice.com'
+                    to: _val('SUPPORT_URL', 'https://support.onlyoffice.com')
                 },{
                     from: /\{\{SALES_EMAIL\}\}/g,
-                    to: _encode(process.env.SALES_EMAIL) || 'sales@onlyoffice.com'
+                    to: _val('SALES_EMAIL', 'sales@onlyoffice.com')
                 },{
                     from: /\{\{PUBLISHER_URL\}\}/g,
-                    to: _encode(process.env.PUBLISHER_URL) || 'https://www.onlyoffice.com'
+                    to: _val('PUBLISHER_URL', 'https://www.onlyoffice.com')
                 },{
                     from: /\{\{PUBLISHER_PHONE\}\}/,
-                    to: process.env['PUBLISHER_PHONE'] || '+371 633-99867'
+                    to: process.env['PUBLISHER_PHONE'] !== undefined ? process.env['PUBLISHER_PHONE'] : '+371 633-99867'
                 },{
                     from: /\{\{PUBLISHER_NAME\}\}/g,
-                    to: _encode(process.env.PUBLISHER_NAME) || 'Ascensio System SIA'
+                    to: _val('PUBLISHER_NAME', 'Ascensio System SIA')
                 },{
                     from: /\{\{PUBLISHER_ADDRESS\}\}/,
-                    to: _encode(process.env.PUBLISHER_ADDRESS) || '20A-12 Ernesta Birznieka-Upisha street, Riga, Latvia, EU, LV-1050'
+                    to: _val('PUBLISHER_ADDRESS', '20A-12 Ernesta Birznieka-Upisha street, Riga, Latvia, EU, LV-1050')
                 },{
                     from: /\{\{API_URL_EDITING_CALLBACK\}\}/,
-                    to: _encode(process.env.API_URL_EDITING_CALLBACK) || 'https://api.onlyoffice.com/editors/callback'
+                    to: _val('API_URL_EDITING_CALLBACK', 'https://api.onlyoffice.com/editors/callback')
                 },{
                     from: /\{\{COMPANY_NAME\}\}/g,
-                    to: _encode(process.env.COMPANY_NAME) || 'ONLYOFFICE'
+                    to: _val('COMPANY_NAME', 'ONLYOFFICE')
                 }, {
                     from: /\{\{APP_TITLE_TEXT\}\}/g,
-                    to: _encode(process.env.APP_TITLE_TEXT) || 'ONLYOFFICE'
+                    to: _val('APP_TITLE_TEXT', 'ONLYOFFICE')
                 }, {
                     from: /\{\{HELP_URL\}\}/g,
-                    to: _encode(process.env.HELP_URL) || 'https://helpcenter.onlyoffice.com'
+                    to: _val('HELP_URL', 'https://helpcenter.onlyoffice.com')
                 }, {
                     from: /\{\{HELP_CENTER_WEB_DE\}\}/g,
-                    to: _encode(process.env.HELP_CENTER_WEB_DE) || _encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-de.aspx'
+                    to: process.env.HELP_CENTER_WEB_DE !== undefined ? _encode(process.env.HELP_CENTER_WEB_DE) : (_encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-de.aspx')
                 }, {
                     from: /\{\{HELP_CENTER_WEB_SSE\}\}/g,
-                    to: _encode(process.env.HELP_CENTER_WEB_SSE) || _encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-se.aspx'
+                    to: process.env.HELP_CENTER_WEB_SSE !== undefined ? _encode(process.env.HELP_CENTER_WEB_SSE) : (_encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-se.aspx')
                 }, {
                     from: /\{\{HELP_CENTER_WEB_PE\}\}/g,
-                    to: _encode(process.env.HELP_CENTER_WEB_PE) || _encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-pe.aspx'
+                    to: process.env.HELP_CENTER_WEB_PE !== undefined ? _encode(process.env.HELP_CENTER_WEB_PE) : (_encode(process.env.HELP_CENTER_WEB_EDITORS) || 'https://helpcenter.onlyoffice.com/userguides/docs-pe.aspx')
                 }, {
                     from: /\{\{DEFAULT_LANG\}\}/g,
-                    to: _encode(process.env.DEFAULT_LANG) || 'en'
+                    to: _val('DEFAULT_LANG', 'en')
                 }, {
                     from: /\{\{SUGGEST_URL\}\}/g,
-                    to: _encode(process.env.SUGGEST_URL) || 'https://community.onlyoffice.com/c/suggestions/'
+                    to: _val('SUGGEST_URL', 'https://community.onlyoffice.com/c/suggestions/')
                 }];
 
     var helpreplacements = [
                 {
                     from: /\{\{COEDITING_DESKTOP\}\}/g,
-                    to: _encode(process.env.COEDITING_DESKTOP) || 'Connect to cloud'
+                    to: _val('COEDITING_DESKTOP', 'Connect to cloud')
                 },{
                     from: /\{\{PLUGIN_LINK\}\}/g,
-                    to: _encode(process.env.PLUGIN_LINK) || 'https://api.onlyoffice.com/plugin/basic'
+                    to: _val('PLUGIN_LINK', 'https://api.onlyoffice.com/plugin/basic')
                 },{
                     from: /\{\{PLUGIN_LINK_MACROS\}\}/g,
-                    to: _encode(process.env.PLUGIN_LINK_MACROS) || 'https://api.onlyoffice.com/plugin/macros'
+                    to: _val('PLUGIN_LINK_MACROS', 'https://api.onlyoffice.com/plugin/macros')
                 }];
 
     let path = require('path');

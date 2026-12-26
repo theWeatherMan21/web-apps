@@ -335,50 +335,9 @@ define([
         }
 
         const _checkHelpAvailable = function () {
-            const me = this;
-            const build_url = function (arg1, arg2, arg3) {
-                const re_ls = /\/$/;
-                return (re_ls.test(arg1) ? arg1 : arg1 + '/') + arg2 + arg3;
-            }
-
-            fetch(build_url('resources/help/', Common.Locale.getDefaultLanguage(), '/Contents.json'))
-                .then(function (response) {
-                    if ( response.ok ) {
-                        /* local help avail */
-                        fetch(build_url('resources/help/', Common.Locale.getCurrentLanguage(), '/Contents.json'))
-                            .then(function (response){
-                                if ( response.ok )
-                                    helpUrl = build_url('resources/help/', Common.Locale.getCurrentLanguage(), '');
-                            })
-                            .catch(function (e) {
-                                helpUrl = build_url('resources/help/', Common.Locale.getDefaultLanguage(), '');
-                            })
-                    }
-                }).catch(function (e) {
-                    if ( me.helpUrl() ) {
-                        fetch(build_url(me.helpUrl(), Common.Locale.getDefaultLanguage(), '/Contents.json'))
-                            .then(function (response) {
-                                // if ( response.ok )
-                                    return response.json();
-                            })
-                            .then(function (text) {
-                                /* remote help avail */
-                                fetch(build_url(me.helpUrl(), Common.Locale.getCurrentLanguage(), '/Contents.json'))
-                                    .then(function (response) {
-                                        // if ( response.ok )
-                                            return response.json();
-                                    })
-                                    .then(function (t) {
-                                        helpUrl = build_url(me.helpUrl(), Common.Locale.getCurrentLanguage(), '');
-                                    })
-                                    .catch(function (e) {
-                                        helpUrl = build_url(me.helpUrl(), Common.Locale.getDefaultLanguage(), '');
-                                    });
-                            })
-                            .catch(function (e){
-                            })
-                    }
-                });
+            // Disabled in local de-branded Doc Center build (no bundled external help manuals).
+            helpUrl = undefined;
+            return false;
         }
 
         const _onAppReady = function (opts) {
@@ -742,7 +701,7 @@ define([
                 return undefined;
             },
             isHelpAvailable: function () {
-                return !!helpUrl;
+                return false;
             },
             getDefaultPrinterName: function () {
                 return nativevars ? nativevars.defaultPrinterName : '';

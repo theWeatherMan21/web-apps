@@ -112,6 +112,10 @@ define([
             });
 
             this.autostart = [];
+            this._autostartLaunched = {};
+            this._autostartMeta = {};
+            this._silentAutostartGuids = {};
+            this._appFaceReady = false;
             this.pluginsWinToShow = [];
             this.startOnPostLoad = false;
             this.customPluginsDlg = [];
@@ -184,6 +188,10 @@ define([
         },
 
         onAppShowed: function (config) {
+            this._appFaceReady = true;
+            if (this.appOptions && this.appOptions.canPlugins && Common.Controllers.LaunchController.isScriptLoaded()) {
+                this.runAutoStartPlugins();
+            }
         },
 
         onAppReady: function (config) {
@@ -658,15 +666,23 @@ define([
             button.render($button);
             var $panel = $('<div id="panel-plugins-' + name + '" class="plugin-panel' + (menu !== 'right' ? ' content-box' : '') + '" style="height: 100%;"></div>');
             this.viewPlugins.fireEvent(menu === 'right' ? 'plugins:addtoright' : 'plugins:addtoleft', [button, $button, $panel]);
+            var orig = model && model.get('original'),
+                firstVar = orig && orig.variations && orig.variations[0],
+                isPinned = !!(orig && (orig.pinned === true || (firstVar && firstVar.pinned === true))),
+                shouldActivate = !(this._silentAutostartGuids && this._silentAutostartGuids[pluginGuid]);
+            if (this._silentAutostartGuids && this._silentAutostartGuids[pluginGuid]) {
+                delete this._silentAutostartGuids[pluginGuid];
+            }
             this.viewPlugins.pluginPanels[pluginGuid] = new Common.Views.PluginPanel({
                 el: '#panel-plugins-' + name,
                 menu: menu,
                 sideMenuButton: button,
                 frameId: frameId,
+                isPinned: isPinned,
                 isCanDocked: variation.get_IsCanDocked ? variation.get_IsCanDocked() : false,
                 hiddenHeaderButtons: variation.get_HiddenHeaderButtons ? variation.get_HiddenHeaderButtons() : null
             });
-            this.viewPlugins.pluginPanels[pluginGuid].on('render:after', _.bind(this.onAfterRender, this, this.viewPlugins.pluginPanels[pluginGuid], pluginGuid, true));
+            this.viewPlugins.pluginPanels[pluginGuid].on('render:after', _.bind(this.onAfterRender, this, this.viewPlugins.pluginPanels[pluginGuid], pluginGuid, shouldActivate));
             this.viewPlugins.pluginPanels[pluginGuid].on('docked', _.bind(function() {
                 this._detachHeaderCustomControls(frameId);
                 this.onPluginClose(plugin, true);
@@ -857,6 +873,10 @@ define([
         },
 
         onToolClose: function(panel) {
+            if (panel && panel.isPinned) {
+                this.onToolHide(panel);
+                return;
+            }
             this.api.asc_pluginButtonClick(-1, panel && panel._state.insidePlugin, panel && panel.frameId);
         },
 
@@ -1369,8 +1389,116 @@ define([
             delete this.floatActionButtons[guid];
         },
 
+        _comparePluginVersion: function(v1, v2) {
+            var parse = function(v) {
+                var clean = String(v || '0').split('-')[0].split('.');
+                return [
+                    parseInt(clean[0], 10) || 0,
+                    parseInt(clean[1], 10) || 0,
+                    parseInt(clean[2], 10) || 0
+                ];
+            };
+            var a = parse(v1), b = parse(v2);
+            for (var i = 0; i < 3; i++) {
+                if (a[i] > b[i]) return 1;
+                if (a[i] < b[i]) return -1;
+            }
+            return 0;
+        },
+
+        _collectAutoStartPlugins: function() {
+            var pluginStore = this.getApplication().getCollection('Common.Collections.Plugins');
+            if (!pluginStore) return;
+            this._autostartLaunched = this._autostartLaunched || {};
+            this._autostartMeta = this._autostartMeta || {};
+            this.autostart = this.autostart || [];
+
+            var entries = [];
+            pluginStore.each(function(model) {
+                if (!model.get('visible')) return;
+                var orig = model.get('original');
+                var firstVar = orig && orig.variations && orig.variations[0];
+                var wantsAuto = !!(orig && (orig.autostart === true || (firstVar && firstVar.autostart === true)));
+                if (!wantsAuto) return;
+                entries.push({
+                    guid: model.get('guid'),
+                    order: (orig && typeof orig.autostartOrder === 'number') ? orig.autostartOrder : 100,
+                    activate: !(orig && orig.autostartActivate === false) && !(firstVar && firstVar.autostartActivate === false),
+                    isInside: !!(firstVar && firstVar.isInsideMode)
+                });
+            });
+
+            entries.sort(function(a, b) { return a.order - b.order; });
+
+            for (var i = 0; i < entries.length; i++) {
+                var entry = entries[i];
+                this._autostartMeta[entry.guid] = {
+                    activate: entry.activate,
+                    isInside: entry.isInside
+                };
+                if (!this._autostartLaunched[entry.guid] && this.autostart.indexOf(entry.guid) === -1) {
+                    this.autostart.push(entry.guid);
+                }
+            }
+        },
+
         runAutoStartPlugins: function() {
-            if (this.autostart && this.autostart.length > 0) {
+            var me = this;
+            if (!this.autostart || this.autostart.length === 0) return;
+            this._autostartLaunched = this._autostartLaunched || {};
+            this._autostartMeta = this._autostartMeta || {};
+            this._silentAutostartGuids = this._silentAutostartGuids || {};
+
+            var pluginStore = this.getApplication().getCollection('Common.Collections.Plugins');
+            var insideQueue = [];
+            var modalQueue = [];
+
+            for (var i = 0; i < this.autostart.length; i++) {
+                var guid = this.autostart[i];
+                var meta = this._autostartMeta[guid];
+                var isInside = !!(meta && meta.isInside);
+                if (!meta && pluginStore) {
+                    var model = pluginStore.findWhere({guid: guid});
+                    var orig = model && model.get('original');
+                    var firstVar = orig && orig.variations && orig.variations[0];
+                    isInside = !!(firstVar && firstVar.isInsideMode);
+                }
+                if (isInside) {
+                    insideQueue.push(guid);
+                } else {
+                    modalQueue.push(guid);
+                }
+            }
+
+            this.autostart = modalQueue;
+
+            var runOne = function(g, retries) {
+                if (!me.api || (me.viewPlugins && me.viewPlugins.pluginPanels[g])) return;
+                if (me.api.isLongAction && me.api.isLongAction() && (retries || 0) < 8) {
+                    setTimeout(function() { runOne(g, (retries || 0) + 1); }, 500);
+                    return;
+                }
+                me.api.asc_pluginRun(g, 0, '');
+            };
+
+            var launchIndex = 0;
+            for (var j = 0; j < insideQueue.length; j++) {
+                var g = insideQueue[j];
+                if (this._autostartLaunched[g] || (this.viewPlugins && this.viewPlugins.pluginPanels[g])) {
+                    continue;
+                }
+                this._autostartLaunched[g] = true;
+                if (this._autostartMeta[g] && this._autostartMeta[g].activate === false) {
+                    this._silentAutostartGuids[g] = true;
+                }
+                var delay = 600 + launchIndex * 800;
+                launchIndex++;
+                (function(targetGuid, d) {
+                    setTimeout(function() { runOne(targetGuid, 0); }, d);
+                })(g, delay);
+            }
+
+            if (this.autostart.length > 0) {
                 this.api.asc_pluginRun(this.autostart.shift(), 0, '');
             }
         },
@@ -1418,6 +1546,12 @@ define([
                         );
                         !updatedItem && (updatedItem = pluginStore.findWhere({baseUrl: item.baseUrl}));
                         !updatedItem && (updatedItem = pluginStore.findWhere({guid: item.guid}));
+                        if (updatedItem) {
+                            var existingOrig = updatedItem.get('original');
+                            if (existingOrig && existingOrig.version && me._comparePluginVersion(item.version, existingOrig.version) < 0) {
+                                return;
+                            }
+                        }
                     } else {
                         if ( arr.some(function(i) {
                             return (i.get('baseUrl') == item.baseUrl || i.get('guid') == item.guid);
@@ -1544,13 +1678,15 @@ define([
                 this.appOptions.canPlugins = false;
             }
 
-            if (!uiCustomize)
+            if (!uiCustomize) {
                 this.getApplication().getController('LeftMenu').enablePlugins();
+                this._collectAutoStartPlugins();
+            }
 
             if (this.appOptions.canPlugins) {
                 this.refreshPluginsList();
                 this.startOnPostLoad = !Common.Controllers.LaunchController.isScriptLoaded();
-                !this.startOnPostLoad && this.runAutoStartPlugins();
+                !this.startOnPostLoad && this._appFaceReady && this.runAutoStartPlugins();
             }
         },
 
@@ -1637,20 +1773,6 @@ define([
                         val = [val];
                     (warn || plugins.config.autoStartGuid) && console.warn("Obsolete: The autoStartGuid parameter is deprecated. Please check the documentation for new plugin connection configuration.");
                     autostart = autostart.concat(val || []);
-                }
-
-                for (var ai = 0; ai < arr.length; ai++) {
-                    var plugCfg = arr[ai];
-                    if (!plugCfg || !plugCfg.guid) continue;
-                    var firstVar = plugCfg.variations && plugCfg.variations[0];
-                    var wantsAuto = plugCfg.autostart === true || (firstVar && firstVar.autostart === true);
-                    if (!wantsAuto) continue;
-                    var supports = firstVar && firstVar.EditorsSupport;
-                    if (!supports || !this.editor || supports.indexOf(this.editor) !== -1) {
-                        if (autostart.indexOf(plugCfg.guid) === -1) {
-                            autostart.push(plugCfg.guid);
-                        }
-                    }
                 }
 
                 this.autostart = autostart;
@@ -1968,7 +2090,7 @@ define([
                 let plg = this.pluginsWinToShow.shift();
                 plg && this.onApiPluginWindowShow(plg.frameId, plg.variation);
             }
-            this.startOnPostLoad && this.runAutoStartPlugins();
+            this.startOnPostLoad && this._appFaceReady && this.runAutoStartPlugins();
         },
 
         textRunPlugin: 'Run plugin',

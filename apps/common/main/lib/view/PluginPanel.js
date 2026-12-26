@@ -99,7 +99,7 @@ define([], function () {
                     parentEl: this.$el.find('.plugin-close'),
                     cls: 'btn-toolbar',
                     iconCls: 'toolbar__icon btn-close',
-                    hint: this.textClosePanel
+                    hint: this.isPinned ? this.textHidePanel : this.textClosePanel
                 });
             } else {
                 this.$el.find('.plugin-close').remove();

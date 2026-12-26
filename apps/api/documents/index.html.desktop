@@ -107,6 +107,7 @@
                     customization   : {
                         goback: { url: "doccenter.local" }
                         , feedback: false
+                        , layout: { leftMenu: false }
                         , uiTheme: urlParams["uitheme"]
                     },
                     mode            : urlParams["mode"] || 'edit',

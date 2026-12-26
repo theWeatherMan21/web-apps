@@ -323,8 +323,8 @@ define([
                 return;
             }
             if (!this.searchBar) {
-                var hideLeftPanel = this.appConfig.canBrandingExt &&
-                    (!Common.UI.LayoutManager.isElementVisible('leftMenu') || this.appConfig.customization && this.appConfig.customization.leftMenu === false);
+                var hideLeftPanel = !(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false)) ||
+                    (this.appConfig.canBrandingExt && (!Common.UI.LayoutManager.isElementVisible('leftMenu') || this.appConfig.customization && this.appConfig.customization.leftMenu === false));
                 this.searchBar = new Common.UI.SearchBar( hideLeftPanel ? {
                     showOpenPanel: false,
                     width: 303

@@ -382,6 +382,18 @@ define([], function () {
                 '<tr class="autosave">',
                     '<td colspan="2"><span id="fms-chb-autosave"></span></td>',
                 '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strAutoSaveInterval %></label></td>',
+                    '<td><span id="fms-cmb-autosave-interval"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultFont %></label></td>',
+                    '<td><span id="fms-cmb-default-font"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultFontSize %></label></td>',
+                    '<td><span id="fms-cmb-default-fontsize"></span></td>',
+                '</tr>',
                 '<tr class="forcesave">',
                     '<td colspan="2"><span id="fms-chb-forcesave"></span></td>',
                 '</tr>',
@@ -973,6 +985,69 @@ define([], function () {
                 dataHintOffset: 'big'
             });
 
+            this.cmbAutoSaveInterval = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-autosave-interval'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: '0',  displayValue: this.strIntervalOff },
+                    { value: '1',  displayValue: this.strInterval1 },
+                    { value: '3',  displayValue: this.strInterval3 },
+                    { value: '5',  displayValue: this.strInterval5 },
+                    { value: '10', displayValue: this.strInterval10 },
+                    { value: '15', displayValue: this.strInterval15 }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultFont = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-font'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: 'DengXian',        displayValue: '等线 (DengXian)' },
+                    { value: 'Microsoft YaHei', displayValue: '微软雅黑' },
+                    { value: 'SimSun',          displayValue: '宋体 (SimSun)' },
+                    { value: 'Aptos',           displayValue: 'Aptos' },
+                    { value: 'Calibri',         displayValue: 'Calibri' },
+                    { value: 'Arial',           displayValue: 'Arial' },
+                    { value: 'Times New Roman', displayValue: 'Times New Roman' },
+                    { value: 'KaiTi',           displayValue: '楷体 (KaiTi)' },
+                    { value: 'FangSong',        displayValue: '仿宋 (FangSong)' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultFontSize = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-fontsize'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: '9',    displayValue: '9 pt' },
+                    { value: '10',   displayValue: '10 pt' },
+                    { value: '10.5', displayValue: '10.5 pt (五号)' },
+                    { value: '11',   displayValue: '11 pt' },
+                    { value: '12',   displayValue: '12 pt (小四)' },
+                    { value: '14',   displayValue: '14 pt' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
             this.pnlSettings = $markup.find('.flex-settings').addBack().filter('.flex-settings');
             this.pnlApply = $markup.find('.fms-flex-apply').addBack().filter('.fms-flex-apply');
             this.pnlTable = this.pnlSettings.find('table');
@@ -1110,6 +1185,16 @@ define([], function () {
 
             value = Common.Utils.InternalSettings.get("de-settings-autosave");
             this.chAutosave.setValue(value == 1);
+            if (this.cmbAutoSaveInterval) {
+                var _iv = Common.localStorage.getItem('de-settings-autosave-interval');
+                this.cmbAutoSaveInterval.setValue(_iv !== null ? String(_iv) : '5');
+            }
+            if (this.cmbDefaultFont) {
+                this.cmbDefaultFont.setValue(Common.localStorage.getItem('de-settings-default-font') || 'Aptos');
+            }
+            if (this.cmbDefaultFontSize) {
+                this.cmbDefaultFontSize.setValue(Common.localStorage.getItem('de-settings-default-fontsize') || '11');
+            }
 
             if (this.mode.canForcesave)
                 this.chForcesave.setValue(Common.Utils.InternalSettings.get("de-settings-forcesave"));
@@ -1190,6 +1275,17 @@ define([], function () {
             Common.localStorage.setItem("de-settings-unit", this.cmbUnit.getValue());
             if (this.mode.isEdit && (this.mode.canChangeCoAuthoring || !Common.Utils.InternalSettings.get("de-settings-coauthmode")))
                 Common.localStorage.setItem("de-settings-autosave", this.chAutosave.isChecked() ? 1 : 0);
+            if (this.cmbAutoSaveInterval) {
+                var _ivVal = String(this.cmbAutoSaveInterval.getValue() || '5');
+                Common.localStorage.setItem('de-settings-autosave-interval', _ivVal);
+                Common.Controllers.Desktop && Common.Controllers.Desktop.updateAutoSaveTimer && Common.Controllers.Desktop.updateAutoSaveTimer(parseInt(_ivVal, 10));
+            }
+            if (this.cmbDefaultFont) {
+                Common.localStorage.setItem('de-settings-default-font', String(this.cmbDefaultFont.getValue() || 'Aptos'));
+            }
+            if (this.cmbDefaultFontSize) {
+                Common.localStorage.setItem('de-settings-default-fontsize', String(this.cmbDefaultFontSize.getValue() || '11'));
+            }
             if (this.mode.canForcesave)
                 Common.localStorage.setItem("de-settings-forcesave", this.chForcesave.isChecked() ? 1 : 0);
             if (Common.UI.FeaturesManager.canChange('spellcheck') && this.mode.isEdit) {
@@ -1371,7 +1467,16 @@ define([], function () {
         strTabStyle: 'Tab style',
         textFill: 'Fill',
         textLine: 'Line',
-        txtAppearance: 'Appearance'
+        txtAppearance: 'Appearance',
+        strAutoSaveInterval: 'AutoSave interval',
+        strIntervalOff: 'Off',
+        strInterval1: 'Every 1 min',
+        strInterval3: 'Every 3 min',
+        strInterval5: 'Every 5 min',
+        strInterval10: 'Every 10 min',
+        strInterval15: 'Every 15 min',
+        strDefaultFont: 'Default font (new docs)',
+        strDefaultFontSize: 'Default font size'
     }, DE.Views.FileMenuPanels.Settings || {}));
 
     DE.Views.FileMenuPanels.CreateNew = Common.UI.BaseView.extend(_.extend({

@@ -70,7 +70,143 @@ define([
         let recents = [];
 
         var nativevars,
-            helpUrl;
+            helpUrl,
+            autoSaveTimerId = null;
+
+        function _getDocCenterPrefs() {
+            var vars = nativevars || window.RendererProcessVariable;
+            return (vars && vars.docCenterPrefs && typeof vars.docCenterPrefs === 'object') ? vars.docCenterPrefs : {};
+        }
+
+        function _getDocCenterPref(key, fallback) {
+            var prefs = _getDocCenterPrefs();
+            return (prefs[key] !== undefined && prefs[key] !== null) ? prefs[key] : fallback;
+        }
+
+        function _syncDocCenterPrefs() {
+            var prefs = _getDocCenterPrefs();
+            if (!prefs || !prefs._updatedAt) {
+                return;
+            }
+            var stamp = String(prefs._updatedAt);
+            try {
+                if (Common.localStorage && Common.localStorage.getItem('dc-prefs-synced-at') === stamp) {
+                    return;
+                }
+            } catch (_e) {}
+
+            var ls = Common.localStorage;
+            if (!ls) return;
+
+            var boolToNum = function (v) { return v ? 1 : 0; };
+            // Left sidebar visibility across all editors (default hidden = true)
+            var hideLeft = !prefs.showEditorLeftBar;
+            ['sse', 'de', 'pe', 'pdfe', 've'].forEach(function (p) {
+                ls.setBool(p + '-hidden-leftmenu', hideLeft);
+            });
+
+            if (prefs.enterDirection) {
+                ls.setItem('sse-settings-enter-direction', String(prefs.enterDirection));
+                try { window.localStorage && window.localStorage.setItem('sse-settings-enter-direction', String(prefs.enterDirection)); } catch (_e) {}
+            }
+            if (prefs.calcMode) ls.setItem('sse-settings-calc-mode', String(prefs.calcMode));
+            if (prefs.autoSaveEnabled !== undefined) {
+                ls.setItem('sse-settings-autosave', boolToNum(prefs.autoSaveEnabled));
+                ls.setItem('de-settings-autosave', boolToNum(prefs.autoSaveEnabled));
+                if (prefs.autoSaveEnabled === false) {
+                    ls.setItem('sse-settings-autosave-interval', '0');
+                    ls.setItem('de-settings-autosave-interval', '0');
+                }
+            }
+            if (prefs.autoSaveInterval !== undefined && prefs.autoSaveEnabled !== false) {
+                var iv = parseInt(prefs.autoSaveInterval, 10);
+                if (!isNaN(iv)) {
+                    ls.setItem('sse-settings-autosave-interval', String(iv));
+                    ls.setItem('de-settings-autosave-interval', String(iv));
+                }
+            }
+            if (prefs.defaultFont) {
+                ls.setItem('sse-settings-default-font', String(prefs.defaultFont));
+                ls.setItem('de-settings-default-font', String(prefs.defaultFont));
+            }
+            if (prefs.defaultFontSize) {
+                ls.setItem('sse-settings-default-fontsize', String(prefs.defaultFontSize));
+                ls.setItem('de-settings-default-fontsize', String(prefs.defaultFontSize));
+            }
+            if (prefs.unit) {
+                ls.setItem('sse-settings-unit', String(prefs.unit));
+                ls.setItem('de-settings-unit', String(prefs.unit));
+                ls.setItem('pe-settings-unit', String(prefs.unit));
+            }
+            if (prefs.defaultZoom !== undefined) {
+                ls.setItem('sse-settings-zoom', String(prefs.defaultZoom));
+                ls.setItem('de-settings-zoom', String(prefs.defaultZoom));
+            }
+            if (prefs.showGridlines !== undefined) ls.setItem('sse-settings-show-gridlines', boolToNum(prefs.showGridlines));
+            if (prefs.showHeadings !== undefined) ls.setItem('sse-settings-show-headings', boolToNum(prefs.showHeadings));
+            if (prefs.showFormulaBar !== undefined) {
+                ls.setItem('sse-settings-show-formulabar', boolToNum(prefs.showFormulaBar));
+                ls.setBool('sse-hidden-formula', !prefs.showFormulaBar);
+            }
+            if (prefs.showZeros !== undefined) ls.setItem('sse-settings-show-zeros', boolToNum(prefs.showZeros));
+            if (prefs.r1c1 !== undefined) ls.setItem('sse-settings-r1c1', boolToNum(prefs.r1c1));
+            if (prefs.smoothScroll !== undefined) ls.setItem('sse-settings-smooth-scroll', prefs.smoothScroll ? 0 : 1);
+            if (prefs.cellAutoComplete !== undefined) ls.setItem('sse-settings-cell-autocomplete', boolToNum(prefs.cellAutoComplete));
+            if (prefs.functionTooltip !== undefined) ls.setItem('sse-settings-function-tooltip', boolToNum(prefs.functionTooltip));
+            if (prefs.pasteButton !== undefined) {
+                ls.setItem('sse-settings-paste-button', boolToNum(prefs.pasteButton));
+                ls.setItem('de-settings-paste-button', boolToNum(prefs.pasteButton));
+            }
+            if (prefs.sheetRtl !== undefined) ls.setBool('sse-settings-def-sheet-rtl', !!prefs.sheetRtl);
+            if (prefs.useSystemSeparators !== undefined) ls.setBool('sse-settings-use-base-separator', !!prefs.useSystemSeparators);
+            if (prefs.decimalSeparator) ls.setItem('sse-settings-decimal-separator', String(prefs.decimalSeparator));
+            if (prefs.thousandsSeparator) ls.setItem('sse-settings-group-separator', String(prefs.thousandsSeparator));
+            if (prefs.ignoreUppercase !== undefined) {
+                ls.setBool('sse-settings-ignore-uppercase-words', !!prefs.ignoreUppercase);
+                ls.setBool('de-settings-ignore-uppercase-words', !!prefs.ignoreUppercase);
+            }
+            if (prefs.ignoreNumbers !== undefined) {
+                ls.setBool('sse-settings-ignore-numbers-words', !!prefs.ignoreNumbers);
+                ls.setBool('de-settings-ignore-numbers-words', !!prefs.ignoreNumbers);
+            }
+            if (prefs.smartSelection !== undefined) ls.setBool('de-settings-smart-selection', !!prefs.smartSelection);
+            if (prefs.macrosMode) {
+                ls.setItem('sse-macros-mode', String(prefs.macrosMode));
+                ls.setItem('de-macros-mode', String(prefs.macrosMode));
+                ls.setItem('pe-macros-mode', String(prefs.macrosMode));
+            }
+            if (prefs.useAltKey !== undefined) {
+                ls.setItem('sse-settings-show-alt-hints', boolToNum(prefs.useAltKey));
+                ls.setItem('de-settings-show-alt-hints', boolToNum(prefs.useAltKey));
+            }
+            if (prefs.screenReader !== undefined) ls.setItem('app-settings-screen-reader', boolToNum(prefs.screenReader));
+            if (prefs.tabStyle) ls.setItem('ui-tab-style', String(prefs.tabStyle));
+            if (prefs.tabBackground) ls.setItem('ui-tab-background', String(prefs.tabBackground));
+            ls.setItem('dc-prefs-synced-at', stamp);
+        }
+
+        function _updateAutoSaveTimer(minutes) {
+            if (autoSaveTimerId) {
+                clearInterval(autoSaveTimerId);
+                autoSaveTimerId = null;
+            }
+            var mins = parseInt(minutes, 10);
+            if (isNaN(mins) || mins <= 0) return;
+            autoSaveTimerId = setInterval(function () {
+                try {
+                    var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                    if (!mainCtrl || !mainCtrl.appOptions || !mainCtrl.appOptions.isEdit) return;
+                    if (!mainCtrl.api || typeof mainCtrl.api.asc_isDocumentModified !== 'function') return;
+                    if (!mainCtrl.api.asc_isDocumentModified()) return;
+                    // Only auto-save existing saved local files (never pop a Save dialog for blank untitled files).
+                    var docUrl = mainCtrl.editorConfig && mainCtrl.editorConfig.document && mainCtrl.editorConfig.document.url;
+                    if (!docUrl || docUrl === '_offline_') return;
+                    mainCtrl.api.asc_Save();
+                } catch (_e) {}
+            }, mins * 60000);
+        }
+
+        _syncDocCenterPrefs();
 
         if ( !!native ) {
             native.features = native.features || {};
@@ -570,6 +706,7 @@ define([
         return {
             init: function (opts) {
                 _.extend(config, opts);
+                _syncDocCenterPrefs();
 
                 if ( config.isDesktopApp ) {
                     let is_win_xp = nativevars && nativevars.os === 'winxp';
@@ -642,6 +779,10 @@ define([
                     } else
                     if ( opts == 'preloader:hide' ) {
                         native.execCommand('editor:onready', '');
+                        var _ivKey = window.SSE ? 'sse-settings-autosave-interval' : 'de-settings-autosave-interval';
+                        var _savedIv = Common.localStorage && Common.localStorage.getItem(_ivKey);
+                        var _mins = _savedIv !== null ? parseInt(_savedIv, 10) : parseInt(_getDocCenterPref('autoSaveInterval', 5), 10);
+                        _updateAutoSaveTimer(_mins);
                         return true;
                     } else
                     if ( opts == 'create:new' ) {
@@ -703,6 +844,10 @@ define([
             isHelpAvailable: function () {
                 return false;
             },
+            getDocCenterPrefs: _getDocCenterPrefs,
+            getDocCenterPref: _getDocCenterPref,
+            syncDocCenterPrefs: _syncDocCenterPrefs,
+            updateAutoSaveTimer: _updateAutoSaveTimer,
             getDefaultPrinterName: function () {
                 return nativevars ? nativevars.defaultPrinterName : '';
             },

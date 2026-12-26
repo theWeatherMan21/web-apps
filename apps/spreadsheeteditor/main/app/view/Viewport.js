@@ -203,8 +203,10 @@ define([
 
         applyCommonMode: function() {
             var value = Common.UI.LayoutManager.getInitValue('leftMenu');
-            value = (value!==undefined) ? !value : false;
-            Common.localStorage.getBool("sse-hidden-leftmenu", value) && SSE.getController('LeftMenu').getView('LeftMenu').hide();
+            var defaultHidden = !(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false));
+            value = (value!==undefined) ? !value : defaultHidden;
+            var hidden = defaultHidden || Common.localStorage.getBool("sse-hidden-leftmenu", value);
+            hidden && SSE.getController('LeftMenu').getView('LeftMenu').hide();
         },
 
         setMode: function(mode, delay) {

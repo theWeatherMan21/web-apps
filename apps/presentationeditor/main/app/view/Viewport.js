@@ -177,8 +177,10 @@ define([
                 PE.getController('Statusbar').getView('Statusbar').setVisible(false);
 
             var value = Common.UI.LayoutManager.getInitValue('leftMenu');
-            value = (value!==undefined) ? !value : false;
-            Common.localStorage.getBool("pe-hidden-leftmenu", value) && PE.getController('LeftMenu').getView('LeftMenu').hide();
+            var defaultHidden = !(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false));
+            value = (value!==undefined) ? !value : defaultHidden;
+            var hidden = defaultHidden || Common.localStorage.getBool("pe-hidden-leftmenu", value);
+            hidden && PE.getController('LeftMenu').getView('LeftMenu').hide();
         },
 
         setMode: function(mode, delay) {

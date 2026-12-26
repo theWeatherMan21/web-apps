@@ -412,6 +412,34 @@ define([], function () {
                 '<tr class="edit">',
                     '<td colspan="2"><div id="fms-chb-show-vscroll"></div></td>',
                 '</tr>',
+                '<tr class="edit">',
+                    '<td colspan="2"><div id="fms-chb-show-gridlines"></div></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td colspan="2"><div id="fms-chb-show-headings"></div></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td colspan="2"><div id="fms-chb-show-formulabar"></div></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td colspan="2"><div id="fms-chb-show-zeros"></div></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strEnterDirection %></label></td>',
+                    '<td><span id="fms-cmb-enter-dir"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strAutoSaveInterval %></label></td>',
+                    '<td><span id="fms-cmb-autosave-interval"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultFont %></label></td>',
+                    '<td><span id="fms-cmb-default-font"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultFontSize %></label></td>',
+                    '<td><span id="fms-cmb-default-fontsize"></span></td>',
+                '</tr>',
                 /*'<tr class="quick-print">',
                     '<td colspan="2"><div style="display: flex;"><div id="fms-chb-quick-print"></div>',
                         '<span style ="display: flex; flex-direction: column;"><label><%= scope.txtQuickPrint %></label>',
@@ -514,6 +542,10 @@ define([], function () {
                 '<tr class ="divider-group"></tr>',
                 '<tr class="edit">',
                     '<td colspan="2" class="group-name"><label><%= scope.txtCalculating %></label></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strCalcMode %></label></td>',
+                    '<td><span id="fms-cmb-calc-mode"></span></td>',
                 '</tr>',
                 '<tr class="edit">',
                     '<td colspan="2"><span id="fms-chb-date-1904"></span></td>',
@@ -1100,6 +1132,136 @@ define([], function () {
                 dataHintOffset: 'small'
             });
 
+            this.chShowGridlines = new Common.UI.CheckBox({
+                el: $markup.findById('#fms-chb-show-gridlines'),
+                labelText: this.strShowGridlines,
+                dataHint: '2',
+                dataHintDirection: 'left',
+                dataHintOffset: 'small'
+            });
+
+            this.chShowHeadings = new Common.UI.CheckBox({
+                el: $markup.findById('#fms-chb-show-headings'),
+                labelText: this.strShowHeadings,
+                dataHint: '2',
+                dataHintDirection: 'left',
+                dataHintOffset: 'small'
+            });
+
+            this.chShowFormulaBar = new Common.UI.CheckBox({
+                el: $markup.findById('#fms-chb-show-formulabar'),
+                labelText: this.strShowFormulaBar,
+                dataHint: '2',
+                dataHintDirection: 'left',
+                dataHintOffset: 'small'
+            });
+
+            this.chShowZeros = new Common.UI.CheckBox({
+                el: $markup.findById('#fms-chb-show-zeros'),
+                labelText: this.strShowZeros,
+                dataHint: '2',
+                dataHintDirection: 'left',
+                dataHintOffset: 'small'
+            });
+
+            this.cmbEnterDir = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-enter-dir'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: 'down',  displayValue: this.strDirDown },
+                    { value: 'right', displayValue: this.strDirRight },
+                    { value: 'up',    displayValue: this.strDirUp },
+                    { value: 'left',  displayValue: this.strDirLeft },
+                    { value: 'none',  displayValue: this.strDirNone }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbAutoSaveInterval = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-autosave-interval'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: '0',  displayValue: this.strIntervalOff },
+                    { value: '1',  displayValue: this.strInterval1 },
+                    { value: '3',  displayValue: this.strInterval3 },
+                    { value: '5',  displayValue: this.strInterval5 },
+                    { value: '10', displayValue: this.strInterval10 },
+                    { value: '15', displayValue: this.strInterval15 }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultFont = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-font'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: 'DengXian',        displayValue: '等线 (DengXian)' },
+                    { value: 'Microsoft YaHei', displayValue: '微软雅黑' },
+                    { value: 'SimSun',          displayValue: '宋体 (SimSun)' },
+                    { value: 'Aptos',           displayValue: 'Aptos' },
+                    { value: 'Calibri',         displayValue: 'Calibri' },
+                    { value: 'Arial',           displayValue: 'Arial' },
+                    { value: 'Times New Roman', displayValue: 'Times New Roman' },
+                    { value: 'KaiTi',           displayValue: '楷体 (KaiTi)' },
+                    { value: 'FangSong',        displayValue: '仿宋 (FangSong)' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultFontSize = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-fontsize'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: '9',    displayValue: '9 pt' },
+                    { value: '10',   displayValue: '10 pt' },
+                    { value: '10.5', displayValue: '10.5 pt (五号)' },
+                    { value: '11',   displayValue: '11 pt' },
+                    { value: '12',   displayValue: '12 pt (小四)' },
+                    { value: '14',   displayValue: '14 pt' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbCalcMode = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-calc-mode'),
+                style: 'width: 160px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: 'auto',   displayValue: this.strCalcAuto },
+                    { value: 'manual', displayValue: this.strCalcManual }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
             this.pnlSettings = $markup.find('.flex-settings').addBack().filter('.flex-settings');
             this.pnlApply = $markup.find('.fms-flex-apply').addBack().filter('.fms-flex-apply');
             this.pnlTable = this.pnlSettings.find('table');
@@ -1203,6 +1365,29 @@ define([], function () {
             this.chResolvedComment.setValue(Common.Utils.InternalSettings.get("sse-settings-resolvedcomment"));
             this.chR1C1Style.setValue(Common.Utils.InternalSettings.get("sse-settings-r1c1"));
             this.chSmoothScroll.setValue(!Common.Utils.InternalSettings.get("sse-settings-smooth-scroll"));
+
+            this.chShowGridlines && this.chShowGridlines.setValue(Common.localStorage.getBool('sse-settings-show-gridlines', true));
+            this.chShowHeadings && this.chShowHeadings.setValue(Common.localStorage.getBool('sse-settings-show-headings', true));
+            this.chShowFormulaBar && this.chShowFormulaBar.setValue(Common.localStorage.getBool('sse-settings-show-formulabar', !Common.localStorage.getBool('sse-hidden-formula', false)));
+            this.chShowZeros && this.chShowZeros.setValue(Common.localStorage.getBool('sse-settings-show-zeros', true));
+            if (this.cmbEnterDir) {
+                var _ed = Common.localStorage.getItem('sse-settings-enter-direction') || 'down';
+                this.cmbEnterDir.setValue(_ed);
+            }
+            if (this.cmbAutoSaveInterval) {
+                var _iv = Common.localStorage.getItem('sse-settings-autosave-interval');
+                this.cmbAutoSaveInterval.setValue(_iv !== null ? String(_iv) : '5');
+            }
+            if (this.cmbDefaultFont) {
+                this.cmbDefaultFont.setValue(Common.localStorage.getItem('sse-settings-default-font') || 'Aptos');
+            }
+            if (this.cmbDefaultFontSize) {
+                this.cmbDefaultFontSize.setValue(Common.localStorage.getItem('sse-settings-default-fontsize') || '11');
+            }
+            if (this.cmbCalcMode) {
+                var _cm = (this.api && this.api.asc_getManualCalcMode && this.api.asc_getManualCalcMode()) ? 'manual' : (Common.localStorage.getItem('sse-settings-calc-mode') || 'auto');
+                this.cmbCalcMode.setValue(_cm);
+            }
 
             var fast_coauth = Common.Utils.InternalSettings.get("sse-settings-coauthmode");
             this.rbCoAuthModeFast.setValue(fast_coauth);
@@ -1478,6 +1663,50 @@ define([], function () {
 
                 this.api.asc_SetShowHorizontalScroll(this.chHScroll.isChecked());
                 this.api.asc_SetShowVerticalScroll(this.chVScroll.isChecked());
+
+                if (this.chShowGridlines) {
+                    var _gl = this.chShowGridlines.isChecked();
+                    Common.localStorage.setBool('sse-settings-show-gridlines', _gl);
+                    this.api.asc_setDisplayGridlines && this.api.asc_setDisplayGridlines(_gl);
+                }
+                if (this.chShowHeadings) {
+                    var _hd = this.chShowHeadings.isChecked();
+                    Common.localStorage.setBool('sse-settings-show-headings', _hd);
+                    this.api.asc_setDisplayHeadings && this.api.asc_setDisplayHeadings(_hd);
+                }
+                if (this.chShowFormulaBar) {
+                    var _fb = this.chShowFormulaBar.isChecked();
+                    Common.localStorage.setBool('sse-settings-show-formulabar', _fb);
+                    Common.localStorage.setBool('sse-hidden-formula', !_fb);
+                    var _vt = window.SSE && SSE.getController && SSE.getController('ViewTab');
+                    _vt && _vt.view && _vt.view.chFormula && _vt.view.chFormula.setValue(_fb);
+                }
+                if (this.chShowZeros) {
+                    var _zr = this.chShowZeros.isChecked();
+                    Common.localStorage.setBool('sse-settings-show-zeros', _zr);
+                    this.api.asc_setShowZeros && this.api.asc_setShowZeros(_zr);
+                }
+                if (this.cmbEnterDir) {
+                    var _edVal = this.cmbEnterDir.getValue() || 'down';
+                    Common.localStorage.setItem('sse-settings-enter-direction', _edVal);
+                    try { window.localStorage && window.localStorage.setItem('sse-settings-enter-direction', _edVal); } catch (_e) {}
+                }
+                if (this.cmbAutoSaveInterval) {
+                    var _ivVal = String(this.cmbAutoSaveInterval.getValue() || '5');
+                    Common.localStorage.setItem('sse-settings-autosave-interval', _ivVal);
+                    Common.Controllers.Desktop && Common.Controllers.Desktop.updateAutoSaveTimer && Common.Controllers.Desktop.updateAutoSaveTimer(parseInt(_ivVal, 10));
+                }
+                if (this.cmbDefaultFont) {
+                    Common.localStorage.setItem('sse-settings-default-font', String(this.cmbDefaultFont.getValue() || 'Aptos'));
+                }
+                if (this.cmbDefaultFontSize) {
+                    Common.localStorage.setItem('sse-settings-default-fontsize', String(this.cmbDefaultFontSize.getValue() || '11'));
+                }
+                if (this.cmbCalcMode) {
+                    var _cmVal = String(this.cmbCalcMode.getValue() || 'auto');
+                    Common.localStorage.setItem('sse-settings-calc-mode', _cmVal);
+                    this.api.asc_setManualCalcMode && this.api.asc_setManualCalcMode(_cmVal === 'manual');
+                }
             }
         },
 
@@ -1681,6 +1910,28 @@ define([], function () {
         textFill: 'Fill',
         textLine: 'Line',
         txtAppearance: 'Appearance',
+        strShowGridlines: 'Show gridlines by default',
+        strShowHeadings: 'Show row and column headers by default',
+        strShowFormulaBar: 'Show formula bar by default',
+        strShowZeros: 'Show a zero in cells that have zero value',
+        strEnterDirection: 'After pressing Enter, move selection',
+        strDirDown: 'Down',
+        strDirRight: 'Right',
+        strDirUp: 'Up',
+        strDirLeft: 'Left',
+        strDirNone: 'None (stay in cell)',
+        strAutoSaveInterval: 'AutoSave interval',
+        strIntervalOff: 'Off',
+        strInterval1: 'Every 1 min',
+        strInterval3: 'Every 3 min',
+        strInterval5: 'Every 5 min',
+        strInterval10: 'Every 10 min',
+        strInterval15: 'Every 15 min',
+        strDefaultFont: 'Default font (new books)',
+        strDefaultFontSize: 'Default font size',
+        strCalcMode: 'Workbook calculation',
+        strCalcAuto: 'Automatic',
+        strCalcManual: 'Manual',
         txtZhtw: 'Chinese (Traditional)',
         txtSr: 'Serbian (Latin)',
         txtSrcyrl: 'Serbian (Cyrillic)',

@@ -280,8 +280,8 @@ define([
                 return;
             }
             if (!this.searchBar) {
-                var hideLeftPanel = this.mode.canBrandingExt &&
-                    (!Common.UI.LayoutManager.isElementVisible('leftMenu') || this.mode.customization && this.mode.customization.leftMenu === false);
+                var hideLeftPanel = !(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false)) ||
+                    (this.mode.canBrandingExt && (!Common.UI.LayoutManager.isElementVisible('leftMenu') || this.mode.customization && this.mode.customization.leftMenu === false));
                 this.searchBar = new Common.UI.SearchBar( hideLeftPanel ? {
                     showOpenPanel: false,
                     width: 303
@@ -311,8 +311,10 @@ define([
                 this.getApplication().getController('Statusbar').getView('Statusbar').setVisible(false);
 
             var value = Common.UI.LayoutManager.getInitValue('leftMenu');
-            value = (value!==undefined) ? !value : false;
-            Common.localStorage.getBool("ve-hidden-leftmenu", value) && this.getApplication().getController('LeftMenu').getView('LeftMenu').hide();
+            var defaultHidden = !(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false));
+            value = (value!==undefined) ? !value : defaultHidden;
+            var hidden = defaultHidden || Common.localStorage.getBool("ve-hidden-leftmenu", value);
+            hidden && this.getApplication().getController('LeftMenu').getView('LeftMenu').hide();
         },
 
         applyEditorMode: function() {

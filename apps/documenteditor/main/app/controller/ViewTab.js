@@ -166,7 +166,7 @@ define([
                         me.view.chStatusbar.$el.remove();
                     }
 
-                    if (config.canBrandingExt && config.customization && config.customization.leftMenu === false || !Common.UI.LayoutManager.isElementVisible('leftMenu')) {
+                    if (!(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false)) || config.canBrandingExt && config.customization && config.customization.leftMenu === false || !Common.UI.LayoutManager.isElementVisible('leftMenu')) {
                         emptyGroup.push(me.view.chLeftMenu.$el.closest('.elset'));
                         me.view.chLeftMenu.$el.remove();
                     } else if (emptyGroup.length>0) {

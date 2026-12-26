@@ -961,6 +961,8 @@ define([
         },
 
         tryToShowLeftMenu: function() {
+            if (!(Common.Controllers.Desktop && Common.Controllers.Desktop.getDocCenterPref && Common.Controllers.Desktop.getDocCenterPref('showEditorLeftBar', false)))
+                return;
             if ((!this.mode.canBrandingExt || !this.mode.customization || this.mode.customization.leftMenu !== false) && Common.UI.LayoutManager.isElementVisible('leftMenu'))
                 this.onLeftMenuHide(null, true);
         },

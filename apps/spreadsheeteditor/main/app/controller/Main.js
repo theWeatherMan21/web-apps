@@ -1108,6 +1108,20 @@ define([
                 SSE.getController('Common.Controllers.Shortcuts').setApi(me.api);
 
                 if (me.appOptions.isEdit) {
+                    // Apply persisted Doc Center calculation mode & view defaults
+                    var _dcCalc = Common.localStorage.getItem('sse-settings-calc-mode');
+                    if (_dcCalc === 'manual' && me.api.asc_setManualCalcMode) {
+                        me.api.asc_setManualCalcMode(true);
+                    }
+                    if (Common.localStorage.getItem('sse-settings-show-gridlines') !== null && me.api.asc_setDisplayGridlines) {
+                        me.api.asc_setDisplayGridlines(Common.localStorage.getBool('sse-settings-show-gridlines', true));
+                    }
+                    if (Common.localStorage.getItem('sse-settings-show-headings') !== null && me.api.asc_setDisplayHeadings) {
+                        me.api.asc_setDisplayHeadings(Common.localStorage.getBool('sse-settings-show-headings', true));
+                    }
+                    if (Common.localStorage.getItem('sse-settings-show-zeros') !== null && me.api.asc_setShowZeros) {
+                        me.api.asc_setShowZeros(Common.localStorage.getBool('sse-settings-show-zeros', true));
+                    }
                     Common.UI.FeaturesManager.canChange('spellcheck') && spellcheckController.setApi(me.api).setMode(me.appOptions);
 
                     if (me.appOptions.canForcesave) {// use asc_setIsForceSaveOnUserSave only when customization->forcesave = true

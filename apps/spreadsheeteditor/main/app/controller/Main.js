@@ -1149,10 +1149,16 @@ define([
                         me.api.asc_setSpellCheck(Common.localStorage.getBool('sse-settings-spellcheck-as-you-type', true));
                     }
                     var _dcDocUrl = me.editorConfig && me.editorConfig.document && me.editorConfig.document.url;
-                    var _dcDefFont = Common.localStorage.getItem('sse-settings-default-font');
-                    var _dcDefSize = Common.localStorage.getItem('sse-settings-default-fontsize');
-                    if ((!_dcDocUrl || _dcDocUrl === '_offline_') && (_dcDefFont || _dcDefSize) && me.api.asc_setWorkbookDefaultFont) {
-                        me.api.asc_setWorkbookDefaultFont(_dcDefFont, _dcDefSize);
+                    var _dcCnFont = Common.localStorage.getItem('sse-settings-default-cn-font') || 'Microsoft YaHei';
+                    var _dcCnSize = Common.localStorage.getItem('sse-settings-default-cn-fontsize') || '10.5';
+                    var _dcEnFont = Common.localStorage.getItem('sse-settings-default-en-font') || Common.localStorage.getItem('sse-settings-default-font') || 'Calibri';
+                    var _dcEnSize = Common.localStorage.getItem('sse-settings-default-en-fontsize') || Common.localStorage.getItem('sse-settings-default-fontsize') || '11';
+                    if (me.api.asc_setWorkbookDefaultFont) {
+                        if (!_dcDocUrl || _dcDocUrl === '_offline_') {
+                            me.api.asc_setWorkbookDefaultFont(_dcEnFont, _dcEnSize, _dcCnFont, _dcCnSize);
+                        } else if (window.AscCommon && window.AscCommon.setPreferredChineseDefaultFont) {
+                            window.AscCommon.setPreferredChineseDefaultFont(_dcCnFont);
+                        }
                     }
                     Common.UI.FeaturesManager.canChange('spellcheck') && spellcheckController.setApi(me.api).setMode(me.appOptions);
 

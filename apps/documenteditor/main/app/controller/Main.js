@@ -1373,20 +1373,18 @@ define([
                 me.api.asc_setSpellCheck(value);
                 Common.NotificationCenter.trigger('spelling:turn', value ? 'on' : 'off', true); // only toggle buttons
 
-                // Apply default font/size only to brand-new blank documents (never mutate existing files)
+                // Apply separate Chinese & English default fonts/sizes to brand-new blank documents
                 try {
                     var _deUrl = me.editorConfig && me.editorConfig.document && me.editorConfig.document.url;
-                    var _deFont = Common.localStorage.getItem("de-settings-default-font");
-                    var _deSize = parseFloat(Common.localStorage.getItem("de-settings-default-fontsize"));
-                    var _isPristine = (!_deUrl || _deUrl === '_offline_') && me.api.asc_isDocumentModified && !me.api.asc_isDocumentModified();
-                    if (_isPristine && (_deFont || (!isNaN(_deSize) && _deSize > 0))) {
-                        var _fnApply = function () {
-                            try {
-                                if (_deFont && me.api.put_TextPrFontName) me.api.put_TextPrFontName(_deFont);
-                                if (!isNaN(_deSize) && _deSize >= 6 && _deSize <= 72 && me.api.put_TextPrFontSize) me.api.put_TextPrFontSize(_deSize);
-                            } catch (_e) {}
-                        };
-                        setTimeout(_fnApply, 0);
+                    var _deCnFont = Common.localStorage.getItem("de-settings-default-cn-font") || "Microsoft YaHei";
+                    var _deCnSize = Common.localStorage.getItem("de-settings-default-cn-fontsize") || "10.5";
+                    var _deEnFont = Common.localStorage.getItem("de-settings-default-en-font") || Common.localStorage.getItem("de-settings-default-font") || "Calibri";
+                    var _deEnSize = Common.localStorage.getItem("de-settings-default-en-fontsize") || Common.localStorage.getItem("de-settings-default-fontsize") || "11";
+                    if (window.AscCommon && window.AscCommon.setPreferredChineseDefaultFont) {
+                        window.AscCommon.setPreferredChineseDefaultFont(_deCnFont);
+                    }
+                    if ((!_deUrl || _deUrl === '_offline_') && me.api.asc_setDocumentDefaultFonts) {
+                        me.api.asc_setDocumentDefaultFonts(_deCnFont, _deCnSize, _deEnFont, _deEnSize);
                     }
                 } catch (_e) {}
 

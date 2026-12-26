@@ -390,12 +390,20 @@ define([], function () {
                     '<td><span id="fms-cmb-autosave-interval"></span></td>',
                 '</tr>',
                 '<tr class="edit">',
-                    '<td><label><%= scope.strDefaultFont %></label></td>',
-                    '<td><span id="fms-cmb-default-font"></span></td>',
+                    '<td><label><%= scope.strDefaultCnFont %></label></td>',
+                    '<td><span id="fms-cmb-default-cn-font"></span></td>',
                 '</tr>',
                 '<tr class="edit">',
-                    '<td><label><%= scope.strDefaultFontSize %></label></td>',
-                    '<td><span id="fms-cmb-default-fontsize"></span></td>',
+                    '<td><label><%= scope.strDefaultCnFontSize %></label></td>',
+                    '<td><span id="fms-cmb-default-cn-fontsize"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultEnFont %></label></td>',
+                    '<td><span id="fms-cmb-default-en-font"></span></td>',
+                '</tr>',
+                '<tr class="edit">',
+                    '<td><label><%= scope.strDefaultEnFontSize %></label></td>',
+                    '<td><span id="fms-cmb-default-en-fontsize"></span></td>',
                 '</tr>',
                 '<tr class="forcesave">',
                     '<td colspan="2"><span id="fms-chb-forcesave"></span></td>',
@@ -1008,43 +1016,93 @@ define([], function () {
                 dataHintOffset: 'big'
             });
 
-            this.cmbDefaultFont = new Common.UI.ComboBox({
-                el: $markup.findById('#fms-cmb-default-font'),
-                style: 'width: 160px;',
+            this.cmbDefaultCnFont = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-cn-font'),
+                style: 'width: 180px;',
                 editable: false,
                 restoreMenuHeightAndTop: true,
                 menuStyle: 'min-width:100%;',
                 cls: 'input-group-nr',
                 data: [
+                    { value: 'Microsoft YaHei', displayValue: '微软雅黑 (Microsoft YaHei)' },
                     { value: 'DengXian',        displayValue: '等线 (DengXian)' },
-                    { value: 'Microsoft YaHei', displayValue: '微软雅黑' },
                     { value: 'SimSun',          displayValue: '宋体 (SimSun)' },
-                    { value: 'Aptos',           displayValue: 'Aptos' },
-                    { value: 'Calibri',         displayValue: 'Calibri' },
-                    { value: 'Arial',           displayValue: 'Arial' },
-                    { value: 'Times New Roman', displayValue: 'Times New Roman' },
+                    { value: 'FangSong',        displayValue: '仿宋 (FangSong)' },
                     { value: 'KaiTi',           displayValue: '楷体 (KaiTi)' },
-                    { value: 'FangSong',        displayValue: '仿宋 (FangSong)' }
+                    { value: 'SimHei',          displayValue: '黑体 (SimHei)' },
+                    { value: 'PingFang SC',     displayValue: '苹方 (PingFang SC)' },
+                    { value: 'LXGW WenKai',     displayValue: '霞鹜文楷 (LXGW WenKai)' },
+                    { value: 'Noto Sans CJK SC',  displayValue: '思源黑体 (Noto Sans CJK SC)' },
+                    { value: 'Noto Serif CJK SC', displayValue: '思源宋体 (Noto Serif CJK SC)' }
                 ],
                 dataHint: '2',
                 dataHintDirection: 'bottom',
                 dataHintOffset: 'big'
             });
 
-            this.cmbDefaultFontSize = new Common.UI.ComboBox({
-                el: $markup.findById('#fms-cmb-default-fontsize'),
-                style: 'width: 160px;',
+            this.cmbDefaultCnFontSize = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-cn-fontsize'),
+                style: 'width: 180px;',
                 editable: false,
                 restoreMenuHeightAndTop: true,
                 menuStyle: 'min-width:100%;',
                 cls: 'input-group-nr',
                 data: [
+                    { value: '9',    displayValue: '小五 · 9 pt' },
+                    { value: '10',   displayValue: '10 pt' },
+                    { value: '10.5', displayValue: '五号 · 10.5 pt' },
+                    { value: '11',   displayValue: '11 pt' },
+                    { value: '12',   displayValue: '小四 · 12 pt' },
+                    { value: '14',   displayValue: '四号 · 14 pt' },
+                    { value: '15',   displayValue: '小三 · 15 pt' },
+                    { value: '16',   displayValue: '三号 · 16 pt' },
+                    { value: '18',   displayValue: '小二 · 18 pt' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultEnFont = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-en-font'),
+                style: 'width: 180px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: 'Calibri',         displayValue: 'Calibri' },
+                    { value: 'Aptos',           displayValue: 'Aptos' },
+                    { value: 'Times New Roman', displayValue: 'Times New Roman' },
+                    { value: 'Arial',           displayValue: 'Arial' },
+                    { value: 'Segoe UI',        displayValue: 'Segoe UI' },
+                    { value: 'Helvetica Neue',  displayValue: 'Helvetica Neue' },
+                    { value: 'Cambria',         displayValue: 'Cambria' },
+                    { value: 'Georgia',         displayValue: 'Georgia' },
+                    { value: 'Cascadia Mono',   displayValue: 'Cascadia Mono' }
+                ],
+                dataHint: '2',
+                dataHintDirection: 'bottom',
+                dataHintOffset: 'big'
+            });
+
+            this.cmbDefaultEnFontSize = new Common.UI.ComboBox({
+                el: $markup.findById('#fms-cmb-default-en-fontsize'),
+                style: 'width: 180px;',
+                editable: false,
+                restoreMenuHeightAndTop: true,
+                menuStyle: 'min-width:100%;',
+                cls: 'input-group-nr',
+                data: [
+                    { value: '8',    displayValue: '8 pt' },
                     { value: '9',    displayValue: '9 pt' },
                     { value: '10',   displayValue: '10 pt' },
-                    { value: '10.5', displayValue: '10.5 pt (五号)' },
+                    { value: '10.5', displayValue: '10.5 pt' },
                     { value: '11',   displayValue: '11 pt' },
-                    { value: '12',   displayValue: '12 pt (小四)' },
-                    { value: '14',   displayValue: '14 pt' }
+                    { value: '12',   displayValue: '12 pt' },
+                    { value: '14',   displayValue: '14 pt' },
+                    { value: '16',   displayValue: '16 pt' },
+                    { value: '18',   displayValue: '18 pt' }
                 ],
                 dataHint: '2',
                 dataHintDirection: 'bottom',
@@ -1192,11 +1250,17 @@ define([], function () {
                 var _iv = Common.localStorage.getItem('de-settings-autosave-interval');
                 this.cmbAutoSaveInterval.setValue(_iv !== null ? String(_iv) : '5');
             }
-            if (this.cmbDefaultFont) {
-                this.cmbDefaultFont.setValue(Common.localStorage.getItem('de-settings-default-font') || 'Aptos');
+            if (this.cmbDefaultCnFont) {
+                this.cmbDefaultCnFont.setValue(Common.localStorage.getItem('de-settings-default-cn-font') || 'Microsoft YaHei');
             }
-            if (this.cmbDefaultFontSize) {
-                this.cmbDefaultFontSize.setValue(Common.localStorage.getItem('de-settings-default-fontsize') || '11');
+            if (this.cmbDefaultCnFontSize) {
+                this.cmbDefaultCnFontSize.setValue(Common.localStorage.getItem('de-settings-default-cn-fontsize') || '10.5');
+            }
+            if (this.cmbDefaultEnFont) {
+                this.cmbDefaultEnFont.setValue(Common.localStorage.getItem('de-settings-default-en-font') || Common.localStorage.getItem('de-settings-default-font') || 'Calibri');
+            }
+            if (this.cmbDefaultEnFontSize) {
+                this.cmbDefaultEnFontSize.setValue(Common.localStorage.getItem('de-settings-default-en-fontsize') || Common.localStorage.getItem('de-settings-default-fontsize') || '11');
             }
 
             if (this.mode.canForcesave)
@@ -1283,11 +1347,24 @@ define([], function () {
                 Common.localStorage.setItem('de-settings-autosave-interval', _ivVal);
                 Common.Controllers.Desktop && Common.Controllers.Desktop.updateAutoSaveTimer && Common.Controllers.Desktop.updateAutoSaveTimer(parseInt(_ivVal, 10));
             }
-            if (this.cmbDefaultFont) {
-                Common.localStorage.setItem('de-settings-default-font', String(this.cmbDefaultFont.getValue() || 'Aptos'));
+            if (this.cmbDefaultCnFont) {
+                var _cnVal = String(this.cmbDefaultCnFont.getValue() || 'Microsoft YaHei');
+                Common.localStorage.setItem('de-settings-default-cn-font', _cnVal);
+                try { window.localStorage && window.localStorage.setItem('dc-default-cn-font', _cnVal); } catch (_e) {}
+                try { window.AscCommon && window.AscCommon.setPreferredChineseDefaultFont && window.AscCommon.setPreferredChineseDefaultFont(_cnVal); } catch (_e) {}
             }
-            if (this.cmbDefaultFontSize) {
-                Common.localStorage.setItem('de-settings-default-fontsize', String(this.cmbDefaultFontSize.getValue() || '11'));
+            if (this.cmbDefaultCnFontSize) {
+                Common.localStorage.setItem('de-settings-default-cn-fontsize', String(this.cmbDefaultCnFontSize.getValue() || '10.5'));
+            }
+            if (this.cmbDefaultEnFont) {
+                var _enVal = String(this.cmbDefaultEnFont.getValue() || 'Calibri');
+                Common.localStorage.setItem('de-settings-default-en-font', _enVal);
+                Common.localStorage.setItem('de-settings-default-font', _enVal);
+            }
+            if (this.cmbDefaultEnFontSize) {
+                var _esVal = String(this.cmbDefaultEnFontSize.getValue() || '11');
+                Common.localStorage.setItem('de-settings-default-en-fontsize', _esVal);
+                Common.localStorage.setItem('de-settings-default-fontsize', _esVal);
             }
             if (this.mode.canForcesave)
                 Common.localStorage.setItem("de-settings-forcesave", this.chForcesave.isChecked() ? 1 : 0);
@@ -1478,8 +1555,10 @@ define([], function () {
         strInterval5: 'Every 5 min',
         strInterval10: 'Every 10 min',
         strInterval15: 'Every 15 min',
-        strDefaultFont: 'Default font (new docs)',
-        strDefaultFontSize: 'Default font size'
+        strDefaultCnFont: 'Chinese default font',
+        strDefaultCnFontSize: 'Chinese default size',
+        strDefaultEnFont: 'English default font',
+        strDefaultEnFontSize: 'English default size'
     }, DE.Views.FileMenuPanels.Settings || {}));
 
     DE.Views.FileMenuPanels.CreateNew = Common.UI.BaseView.extend(_.extend({

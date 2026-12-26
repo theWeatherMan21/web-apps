@@ -5416,8 +5416,10 @@
     "strInterval5": "每 5 分鐘",
     "strInterval10": "每 10 分鐘",
     "strInterval15": "每 15 分鐘",
-    "strDefaultFont": "新增預設字型",
-    "strDefaultFontSize": "新增預設字型大小",
+    "strDefaultCnFont": "中文預設字型",
+    "strDefaultCnFontSize": "中文預設字型大小",
+    "strDefaultEnFont": "英文預設字型",
+    "strDefaultEnFontSize": "英文預設字型大小",
     "strCalcMode": "活頁簿計算選項",
     "strCalcAuto": "自動",
     "strCalcManual": "手動"

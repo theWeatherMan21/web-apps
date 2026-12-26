@@ -136,11 +136,32 @@ define([
                     ls.setItem('de-settings-autosave-interval', String(iv));
                 }
             }
-            if (prefs.defaultFont) {
+            if (prefs.defaultCnFont) {
+                var _cnFn = String(prefs.defaultCnFont);
+                ls.setItem('sse-settings-default-cn-font', _cnFn);
+                ls.setItem('de-settings-default-cn-font', _cnFn);
+                try { window.localStorage && window.localStorage.setItem('dc-default-cn-font', _cnFn); } catch (_e) {}
+                try { window.AscCommon && window.AscCommon.setPreferredChineseDefaultFont && window.AscCommon.setPreferredChineseDefaultFont(_cnFn); } catch (_e) {}
+            }
+            if (prefs.defaultCnFontSize) {
+                ls.setItem('sse-settings-default-cn-fontsize', String(prefs.defaultCnFontSize));
+                ls.setItem('de-settings-default-cn-fontsize', String(prefs.defaultCnFontSize));
+            }
+            if (prefs.defaultEnFont) {
+                ls.setItem('sse-settings-default-en-font', String(prefs.defaultEnFont));
+                ls.setItem('de-settings-default-en-font', String(prefs.defaultEnFont));
+                ls.setItem('sse-settings-default-font', String(prefs.defaultEnFont));
+                ls.setItem('de-settings-default-font', String(prefs.defaultEnFont));
+            } else if (prefs.defaultFont) {
                 ls.setItem('sse-settings-default-font', String(prefs.defaultFont));
                 ls.setItem('de-settings-default-font', String(prefs.defaultFont));
             }
-            if (prefs.defaultFontSize) {
+            if (prefs.defaultEnFontSize) {
+                ls.setItem('sse-settings-default-en-fontsize', String(prefs.defaultEnFontSize));
+                ls.setItem('de-settings-default-en-fontsize', String(prefs.defaultEnFontSize));
+                ls.setItem('sse-settings-default-fontsize', String(prefs.defaultEnFontSize));
+                ls.setItem('de-settings-default-fontsize', String(prefs.defaultEnFontSize));
+            } else if (prefs.defaultFontSize) {
                 ls.setItem('sse-settings-default-fontsize', String(prefs.defaultFontSize));
                 ls.setItem('de-settings-default-fontsize', String(prefs.defaultFontSize));
             }
@@ -390,6 +411,9 @@ define([
                 var api = mainCtrl && mainCtrl.api;
                 if (!api) return;
 
+                if (prefs.defaultCnFont && window.AscCommon && window.AscCommon.setPreferredChineseDefaultFont) {
+                    window.AscCommon.setPreferredChineseDefaultFont(String(prefs.defaultCnFont));
+                }
                 if (prefs.fontRenderMode !== undefined && api.asc_setFontRenderingMode) {
                     var liveFrm = parseInt(prefs.fontRenderMode, 10);
                     if (!isNaN(liveFrm)) api.asc_setFontRenderingMode(liveFrm);

@@ -653,6 +653,23 @@ define([
                 } else
                 if (/file:save/.test(cmd)) {
                     webapp.getController('Main').api.asc_Save();
+                } else
+                if (/doccenter:zoom:delta/.test(cmd)) {
+                    try {
+                        var zDelta = parseFloat(param);
+                        var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                        var api = mainCtrl && mainCtrl.api;
+                        if (api && typeof api.asc_getZoom === 'function' && typeof api.asc_setZoom === 'function' && !isNaN(zDelta)) {
+                            var curZoom = api.asc_getZoom();
+                            if (typeof curZoom === 'number' && curZoom > 0) {
+                                var nextZoom = Math.max(0.25, Math.min(5.0, curZoom * (1 + zDelta)));
+                                nextZoom = Math.round(nextZoom * 100) / 100;
+                                if (Math.abs(nextZoom - curZoom) >= 0.01) {
+                                    api.asc_setZoom(nextZoom);
+                                }
+                            }
+                        }
+                    } catch (_e) {}
                 }
             };
 

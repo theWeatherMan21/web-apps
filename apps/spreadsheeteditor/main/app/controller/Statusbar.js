@@ -95,8 +95,66 @@ define([
             return {
                 'click #status-btn-zoomdown': _.bind(this.zoomDocument,this,'down'),
                 'click #status-btn-zoomup': _.bind(this.zoomDocument,this,'up'),
-                'click .cnt-zoom': _.bind(this.onZoomShow, this)
+                'click .cnt-zoom': _.bind(this.onZoomShow, this),
+                'click #status-dc-calc-btn': _.bind(this.onDcRecalcClick, this)
             };
+        },
+
+        onDcRecalcClick: function () {
+            try {
+                if (this.api && typeof this.api.asc_calculate === 'function') {
+                    var t = (window.Asc && window.Asc.c_oAscCalculateType && window.Asc.c_oAscCalculateType.Full !== undefined) ? window.Asc.c_oAscCalculateType.Full : 0;
+                    this.api.asc_calculate(t);
+                    this.onDcRecalculated();
+                }
+            } catch (_e) {}
+        },
+
+        onDcRecalculated: function () {
+            if (!this.statusbar || !this.statusbar.btnDcCalc || !this.statusbar.btnDcCalc.length) return;
+            var btn = this.statusbar.btnDcCalc;
+            btn.text('已重算 ✓');
+            clearTimeout(this._dcCalcFlashTimer);
+            this._dcCalcFlashTimer = setTimeout(function () {
+                btn.text('手动计算 · 重算 (F9)');
+            }, 1400);
+        },
+
+        updateDcStatusIndicators: function (overrideCalcManual, overrideAutoSaveMins) {
+            if (!this.statusbar) return;
+            try {
+                if (this.statusbar.boxDcCalc && this.statusbar.boxDcCalc.length) {
+                    var isManual = overrideCalcManual !== undefined ? !!overrideCalcManual :
+                        (this.api && this.api.asc_getManualCalcMode ? !!this.api.asc_getManualCalcMode() :
+                        (Common.localStorage && Common.localStorage.getItem('sse-settings-calc-mode') === 'manual'));
+                    this.statusbar.boxDcCalc[isManual ? 'show' : 'hide']();
+                }
+                if (this.statusbar.labelDcAutoSave && this.statusbar.labelDcAutoSave.length) {
+                    if (overrideAutoSaveMins && typeof overrideAutoSaveMins === 'object') {
+                        if (overrideAutoSaveMins.text) {
+                            this.statusbar.labelDcAutoSave.text(overrideAutoSaveMins.text);
+                        } else if (overrideAutoSaveMins.mode === 'realtime') {
+                            this.statusbar.labelDcAutoSave.text('自动保存 · 实时');
+                        } else if (overrideAutoSaveMins.mode === 'off') {
+                            this.statusbar.labelDcAutoSave.text('自动保存 关');
+                        } else if (overrideAutoSaveMins.minutes > 0) {
+                            this.statusbar.labelDcAutoSave.text('自动保存 ' + overrideAutoSaveMins.minutes + 'm');
+                        }
+                    } else {
+                        var rawIv = overrideAutoSaveMins !== undefined ? String(overrideAutoSaveMins) :
+                            ((Common.localStorage && Common.localStorage.getItem('sse-settings-autosave-interval')) || 'realtime');
+                        var disabled = (Common.localStorage && Common.localStorage.getItem('sse-settings-autosave') === '0') || rawIv === '0';
+                        if (disabled) {
+                            this.statusbar.labelDcAutoSave.text('自动保存 关');
+                        } else if (rawIv === 'realtime' || rawIv === '') {
+                            this.statusbar.labelDcAutoSave.text('自动保存 · 实时');
+                        } else {
+                            var iv = parseInt(rawIv, 10);
+                            this.statusbar.labelDcAutoSave.text((!isNaN(iv) && iv > 0) ? ('自动保存 ' + iv + 'm') : '自动保存 · 实时');
+                        }
+                    }
+                }
+            } catch (_e) {}
         },
 
         onLaunch: function() {
@@ -105,6 +163,22 @@ define([
             this.statusbar.labelZoom.css('min-width', 80);
             this.statusbar.labelZoom.text(Common.Utils.String.format(this.zoomText, 100));
             this.statusbar.zoomMenu.on('item:click', _.bind(this.menuZoomClick, this));
+            this.updateDcStatusIndicators();
+            var _sbMe = this;
+            if (Common.NotificationCenter) {
+                Common.NotificationCenter.on('doccenter:calcmode:changed', function (isManual) {
+                    _sbMe.updateDcStatusIndicators(isManual, undefined);
+                });
+                Common.NotificationCenter.on('doccenter:autosave:changed', function (mins) {
+                    _sbMe.updateDcStatusIndicators(undefined, mins);
+                });
+                Common.NotificationCenter.on('doccenter:recalculated', function () {
+                    _sbMe.onDcRecalculated();
+                });
+                Common.NotificationCenter.on('document:ready', function () {
+                    _sbMe.updateDcStatusIndicators();
+                });
+            }
             this.$measureSpan = $('<span>').css({
                 position: 'absolute',
                 visibility: 'hidden',

@@ -71,7 +71,24 @@ define([
 
         var nativevars,
             helpUrl,
-            autoSaveTimerId = null;
+            autoSaveTimerId = null,
+            autoSaveState = {
+                mode: 'realtime',
+                minutes: 0,
+                debounceTimer: null,
+                maxWaitTimer: null,
+                cooldownTimer: null,
+                idleHandle: null,
+                safetyTimer: null,
+                isSaving: false,
+                pendingAfterSave: false,
+                isComposing: false,
+                lastSaveAt: 0,
+                hooksAttached: false,
+                cellExitBound: false,
+                trackedZoomPct: 100,
+                trackedZoomType: 0
+            };
 
         var WO_PALETTES = {
             hermes:     { light: ['#ffffff', '#eef0f8', '#f6f7fc', '#121322', '#565878', 'rgba(18,20,38,0.11)', '#0000f2', '#f2f2f2', '#e4e7fb', 'rgba(18,20,38,0.07)'],
@@ -293,7 +310,18 @@ define([
                 '  border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 500; cursor: pointer;',
                 '}',
                 '.dc-sc-custom-btn:hover { border-color: var(--wo-primary, #0000f2); color: var(--wo-primary, #0000f2); background: var(--wo-selected, #e4e7fb); }',
-                '.dc-sc-empty { text-align: center; padding: 28px 0; color: var(--wo-muted, #565878); font-size: 13px; }'
+                '.dc-sc-empty { text-align: center; padding: 28px 0; color: var(--wo-muted, #565878); font-size: 13px; }',
+                '#dc-gesture-hud {',
+                '  position: fixed; left: 50%; bottom: 42px; transform: translateX(-50%) translateY(6px);',
+                '  z-index: 100010; pointer-events: none; opacity: 0;',
+                '  padding: 6px 14px; border-radius: 999px; border: 1px solid var(--wo-border, #d8dce6);',
+                '  background: var(--wo-canvas, #ffffff); color: var(--wo-text, #121322);',
+                '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;',
+                '  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;',
+                '  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);',
+                '  transition: opacity 150ms ease, transform 150ms ease;',
+                '}',
+                '#dc-gesture-hud.show { opacity: 1; transform: translateX(-50%) translateY(0); }'
             ].join('\n');
             (document.head || document.documentElement).appendChild(styleEl);
             return styleEl;
@@ -351,14 +379,14 @@ define([
                         ]
                     },
                     {
-                        title: '导航与选择',
+                        title: '导航、选择与触控板手势',
                         items: [
                             ['跳至数据区边界', '⌘ + 方向键'],
                             ['扩展选区至边界', '⌘⇧ + 方向键'],
                             ['选中整列 / 整行', '⌃Space / ⇧Space'],
-                            ['切换工作表', '⌘PageUp / ⌘PageDown'],
-                            ['缩放 100% / 放大 / 缩小', '⌘0 / ⌘+ / ⌘-'],
-                            ['触控板缩放', '双指捏合']
+                            ['切换工作表', '三指左右轻扫 / ⌘PgUp'],
+                            ['平滑缩放', '双指捏合'],
+                            ['智能缩放（100% ↔ 135%）', '双指轻点两下']
                         ]
                     },
                     commonWindow
@@ -380,15 +408,14 @@ define([
                         ]
                     },
                     {
-                        title: '段落、标题与查找',
+                        title: '段落、查找与触控板手势',
                         items: [
                             ['左 / 居中 / 右 / 两端对齐', '⌘L / ⌘E / ⌘R / ⌘J'],
                             ['应用标题 1 / 2 / 3', '⌥⌘1 / 2 / 3'],
-                            ['项目符号列表', '⌘⇧L'],
-                            ['增加 / 减少缩进', '⌃M / ⌃⇧M'],
-                            ['插入分页符 / 格式标记', '⌘↵ / ⌘⇧8'],
                             ['查找 / 查找和替换', '⌘F / ⌘⇧H'],
-                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H']
+                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H'],
+                            ['平滑缩放 / 智能适宽', '双指捏合 / 双指轻点两下'],
+                            ['翻上一页 / 下一页', '三指左右轻扫']
                         ]
                     },
                     commonWindow
@@ -403,18 +430,19 @@ define([
                             ['复制选中对象 / 幻灯片', '⌘D'],
                             ['开始演示放映', '⌘⇧↵'],
                             ['组合 / 取消组合', '⌘G / ⌘⇧G'],
-                            ['上移 / 下移幻灯片', '⌘↑ / ⌘↓'],
-                            ['查找 / 查找和替换', '⌘F / ⌘⇧H']
+                            ['查找 / 查找和替换', '⌘F / ⌘⇧H'],
+                            ['切换上 / 下一张幻灯片', '三指左右轻扫']
                         ]
                     },
                     {
-                        title: '排版与格式',
+                        title: '排版与触控板手势',
                         items: [
                             ['加粗 / 斜体 / 下划线', '⌘B / ⌘I / ⌘U'],
                             ['左 / 居中 / 右 / 两端对齐', '⌘L / ⌘E / ⌘R / ⌘J'],
                             ['复制 / 粘贴格式', '⌥⌘C / ⌥⌘V'],
                             ['无格式粘贴 / 超链接', '⌘⇧V / ⌘K'],
-                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H']
+                            ['平滑缩放', '双指捏合'],
+                            ['智能适合整页 ↔ 100%', '双指轻点两下']
                         ]
                     },
                     commonWindow
@@ -422,11 +450,13 @@ define([
             }
             return [
                 {
-                    title: '阅读与标注',
+                    title: '阅读、标注与触控板手势',
                     items: [
                         ['查找文本', '⌘F'],
-                        ['缩放 100% / 放大 / 缩小', '⌘0 / ⌘+ / ⌘-'],
-                        ['触控板缩放', '双指捏合'],
+                        ['平滑缩放', '双指捏合'],
+                        ['智能适宽 ↔ 100%', '双指轻点两下'],
+                        ['翻上一页 / 下一页', '三指左右轻扫'],
+                        ['顺/逆时针旋转页面 90°', '双指旋转'],
                         ['批注面板', '⌃⌥H']
                     ]
                 },
@@ -713,10 +743,16 @@ define([
                 }
             }
             if (prefs.autoSaveInterval !== undefined && prefs.autoSaveEnabled !== false) {
-                var iv = parseInt(prefs.autoSaveInterval, 10);
-                if (!isNaN(iv)) {
-                    ls.setItem('sse-settings-autosave-interval', String(iv));
-                    ls.setItem('de-settings-autosave-interval', String(iv));
+                var rawIv = String(prefs.autoSaveInterval);
+                if (rawIv === 'realtime') {
+                    ls.setItem('sse-settings-autosave-interval', 'realtime');
+                    ls.setItem('de-settings-autosave-interval', 'realtime');
+                } else {
+                    var iv = parseInt(rawIv, 10);
+                    if (!isNaN(iv)) {
+                        ls.setItem('sse-settings-autosave-interval', String(iv));
+                        ls.setItem('de-settings-autosave-interval', String(iv));
+                    }
                 }
             }
             if (prefs.defaultCnFont) {
@@ -937,6 +973,7 @@ define([
             }
             ls.setItem('dc-prefs-synced-at', stamp);
             ls.save && ls.save();
+            _configureAutoSaveFromPrefs(prefs);
         }
 
         function _applyLiveDocCenterPrefs(prefs) {
@@ -957,9 +994,7 @@ define([
             } catch (_e) {}
 
             try {
-                var mins = (prefs.autoSaveEnabled === false) ? 0 : parseInt(prefs.autoSaveInterval, 10);
-                _updateAutoSaveTimer(isNaN(mins) ? 0 : mins);
-                Common.NotificationCenter && Common.NotificationCenter.trigger('doccenter:autosave:changed', isNaN(mins) ? 0 : mins);
+                _configureAutoSaveFromPrefs(prefs);
             } catch (_e) {}
 
             try {
@@ -1059,25 +1094,428 @@ define([
             } catch (_e) {}
         }
 
-        function _updateAutoSaveTimer(minutes) {
+        var _gestureHudTimer = null;
+        function _showGestureHud(text) {
+            try {
+                if (!text || !document.body) return;
+                _ensureWoEditorStyleTag();
+                var hud = document.getElementById('dc-gesture-hud');
+                if (!hud) {
+                    hud = document.createElement('div');
+                    hud.id = 'dc-gesture-hud';
+                    document.body.appendChild(hud);
+                }
+                hud.textContent = text;
+                hud.classList.add('show');
+                if (_gestureHudTimer) clearTimeout(_gestureHudTimer);
+                _gestureHudTimer = setTimeout(function () {
+                    hud && hud.classList.remove('show');
+                }, 760);
+            } catch (_e) {}
+        }
+
+        function _formatClockHHMM(ts) {
+            var d = new Date(ts || Date.now());
+            var hh = String(d.getHours()).padStart(2, '0');
+            var mm = String(d.getMinutes()).padStart(2, '0');
+            return hh + ':' + mm;
+        }
+
+        function _emitAutoSaveUi(statusKey, extraText) {
+            try {
+                var payload = {
+                    mode: autoSaveState.mode,
+                    minutes: autoSaveState.minutes,
+                    status: statusKey || 'idle',
+                    text: extraText || ''
+                };
+                Common.NotificationCenter && Common.NotificationCenter.trigger('doccenter:autosave:changed', payload);
+                var lbl = document.getElementById('status-dc-autosave-label');
+                if (lbl && extraText) {
+                    lbl.textContent = extraText;
+                }
+            } catch (_e) {}
+        }
+
+        function _isEditorDocModified(api) {
+            if (!api) return false;
+            try {
+                if (typeof api.asc_isDocumentModified === 'function') return !!api.asc_isDocumentModified();
+                if (typeof api.isDocumentModified === 'function') return !!api.isDocumentModified();
+                if (typeof api.asc_isDocumentCanSave === 'function') return !!api.asc_isDocumentCanSave();
+            } catch (_e) {}
+            return false;
+        }
+
+        function _canAutoSaveDoc(mainCtrl) {
+            if (!mainCtrl || !mainCtrl.appOptions || !mainCtrl.appOptions.isEdit) return false;
+            if (!mainCtrl.api || typeof mainCtrl.api.asc_Save !== 'function') return false;
+            // Only auto-save existing saved local files (never pop a Save dialog for blank untitled files).
+            var docUrl = mainCtrl.editorConfig && mainCtrl.editorConfig.document && mainCtrl.editorConfig.document.url;
+            if (!docUrl || docUrl === '_offline_') return false;
+            if (autoSaveState.isComposing) return false;
+            if (mainCtrl.api.isCellEdited) return false;
+            return _isEditorDocModified(mainCtrl.api);
+        }
+
+        function _clearRealtimeSaveTimers() {
+            if (autoSaveState.debounceTimer) { clearTimeout(autoSaveState.debounceTimer); autoSaveState.debounceTimer = null; }
+            if (autoSaveState.maxWaitTimer) { clearTimeout(autoSaveState.maxWaitTimer); autoSaveState.maxWaitTimer = null; }
+            if (autoSaveState.cooldownTimer) { clearTimeout(autoSaveState.cooldownTimer); autoSaveState.cooldownTimer = null; }
+            if (autoSaveState.idleHandle && typeof window.cancelIdleCallback === 'function') {
+                window.cancelIdleCallback(autoSaveState.idleHandle);
+                autoSaveState.idleHandle = null;
+            }
+        }
+
+        function _bindCellEditExitOnce() {
+            if (autoSaveState.cellExitBound) return;
+            autoSaveState.cellExitBound = true;
+            var onCommitHint = function () {
+                if (autoSaveState.mode !== 'realtime') return;
+                setTimeout(function () {
+                    try {
+                        var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                        if (mainCtrl && mainCtrl.api && !mainCtrl.api.isCellEdited && _isEditorDocModified(mainCtrl.api)) {
+                            _scheduleRealtimeAutoSave(600);
+                        }
+                    } catch (_e) {}
+                }, 120);
+            };
+            document.addEventListener('keyup', function (e) {
+                if (e.key === 'Enter' || e.key === 'Tab' || e.key === 'Escape') onCommitHint();
+            }, true);
+            document.addEventListener('pointerup', onCommitHint, true);
+        }
+
+        function _executeAutoSaveNow(immediate) {
+            _clearRealtimeSaveTimers();
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                if (!mainCtrl || !mainCtrl.api) return;
+                if (mainCtrl.api.isCellEdited || autoSaveState.isComposing) {
+                    _bindCellEditExitOnce();
+                    return;
+                }
+                if (!_canAutoSaveDoc(mainCtrl)) return;
+
+                if (autoSaveState.isSaving) {
+                    autoSaveState.pendingAfterSave = true;
+                    return;
+                }
+
+                // Minimum 2000ms spacing between consecutive disk writes (unless flushing on blur/hide)
+                var sinceLast = Date.now() - autoSaveState.lastSaveAt;
+                if (!immediate && sinceLast < 2000) {
+                    autoSaveState.cooldownTimer = setTimeout(function () {
+                        autoSaveState.cooldownTimer = null;
+                        _executeAutoSaveNow(false);
+                    }, 2000 - sinceLast);
+                    return;
+                }
+
+                var doSave = function () {
+                    autoSaveState.idleHandle = null;
+                    try {
+                        var mc = webapp && webapp.getController && webapp.getController('Main');
+                        if (!_canAutoSaveDoc(mc) || autoSaveState.isSaving) return;
+                        autoSaveState.isSaving = true;
+                        autoSaveState.pendingAfterSave = false;
+                        autoSaveState.lastSaveAt = Date.now();
+                        _emitAutoSaveUi('saving', '自动保存中…');
+                        mc.api.asc_Save();
+                        if (autoSaveState.safetyTimer) clearTimeout(autoSaveState.safetyTimer);
+                        autoSaveState.safetyTimer = setTimeout(function () {
+                            autoSaveState.isSaving = false;
+                            if (autoSaveState.mode === 'realtime') {
+                                _emitAutoSaveUi('saved', '自动保存 · ' + _formatClockHHMM(autoSaveState.lastSaveAt));
+                            }
+                            if (autoSaveState.pendingAfterSave) {
+                                autoSaveState.pendingAfterSave = false;
+                                _scheduleRealtimeAutoSave(800);
+                            }
+                        }, 6000);
+                    } catch (_e) {
+                        autoSaveState.isSaving = false;
+                    }
+                };
+
+                if (!immediate && typeof window.requestIdleCallback === 'function') {
+                    autoSaveState.idleHandle = window.requestIdleCallback(doSave, { timeout: 500 });
+                } else {
+                    doSave();
+                }
+            } catch (_e) {}
+        }
+
+        function _scheduleRealtimeAutoSave(delayMs) {
+            if (autoSaveState.mode !== 'realtime') return;
+            var wait = typeof delayMs === 'number' ? delayMs : 1500;
+            if (autoSaveState.debounceTimer) clearTimeout(autoSaveState.debounceTimer);
+            autoSaveState.debounceTimer = setTimeout(function () {
+                autoSaveState.debounceTimer = null;
+                _executeAutoSaveNow(false);
+            }, wait);
+            if (!autoSaveState.maxWaitTimer) {
+                autoSaveState.maxWaitTimer = setTimeout(function () {
+                    autoSaveState.maxWaitTimer = null;
+                    _executeAutoSaveNow(false);
+                }, 8000);
+            }
+        }
+
+        function _onDocChangedForAutoSave() {
+            if (autoSaveState.mode !== 'realtime') return;
+            if (autoSaveState.isSaving) {
+                autoSaveState.pendingAfterSave = true;
+                return;
+            }
+            _emitAutoSaveUi('pending', '自动保存 · 待保存');
+            _scheduleRealtimeAutoSave(1500);
+        }
+
+        function _attachEditorLifecycleHooks() {
+            if (autoSaveState.hooksAttached) return;
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api || typeof api.asc_registerCallback !== 'function') return;
+                autoSaveState.hooksAttached = true;
+
+                // Track zoom percent/mode across DE, PE, PDFE, VE for continuous pinch & smart zoom
+                api.asc_registerCallback('asc_onZoomChange', function (percent, type) {
+                    if (typeof percent === 'number' && percent > 0) autoSaveState.trackedZoomPct = percent;
+                    if (typeof type === 'number') autoSaveState.trackedZoomType = type;
+                });
+
+                // Event-driven dirty/saved tracking across all editable editors
+                api.asc_registerCallback('asc_onDocumentModifiedChanged', function (isMod) {
+                    var dirty = (isMod === undefined) ? _isEditorDocModified(api) : !!isMod;
+                    if (dirty) {
+                        _onDocChangedForAutoSave();
+                    } else {
+                        var wasSaving = autoSaveState.isSaving;
+                        autoSaveState.isSaving = false;
+                        if (autoSaveState.safetyTimer) { clearTimeout(autoSaveState.safetyTimer); autoSaveState.safetyTimer = null; }
+                        if (wasSaving || autoSaveState.mode === 'realtime') {
+                            autoSaveState.lastSaveAt = Date.now();
+                            if (autoSaveState.mode === 'realtime') {
+                                _emitAutoSaveUi('saved', '自动保存 · ' + _formatClockHHMM(autoSaveState.lastSaveAt));
+                            }
+                        }
+                        if (autoSaveState.pendingAfterSave) {
+                            autoSaveState.pendingAfterSave = false;
+                            if (_isEditorDocModified(api)) _scheduleRealtimeAutoSave(800);
+                        }
+                    }
+                });
+
+                // Committed edit hook (fires once per undo-stack push, not per keystroke)
+                var onUndoCommit = function () {
+                    if (autoSaveState.mode === 'realtime' && _isEditorDocModified(api)) {
+                        _onDocChangedForAutoSave();
+                    }
+                };
+                if (window.SSE) {
+                    api.asc_registerCallback('asc_onCanUndoChanged', onUndoCommit);
+                } else {
+                    api.asc_registerCallback('asc_onCanUndo', onUndoCommit);
+                }
+
+                // Pause autosave during CJK IME composition; flush cleanly right after
+                document.addEventListener('compositionstart', function () { autoSaveState.isComposing = true; }, true);
+                document.addEventListener('compositionend', function () {
+                    autoSaveState.isComposing = false;
+                    if (autoSaveState.mode === 'realtime' && _isEditorDocModified(api)) {
+                        _scheduleRealtimeAutoSave(900);
+                    }
+                }, true);
+
+                // Flush immediately when leaving window/tab so disk file is always fresh
+                window.addEventListener('blur', function () {
+                    if (autoSaveState.mode === 'realtime') _executeAutoSaveNow(true);
+                });
+                document.addEventListener('visibilitychange', function () {
+                    if (document.hidden && autoSaveState.mode === 'realtime') _executeAutoSaveNow(true);
+                });
+
+                // Shift + Wheel horizontal scroll parity for Word / PowerPoint / PDF / Visio
+                if (!window.SSE) {
+                    document.addEventListener('wheel', function (e) {
+                        if (!e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+                        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+                        var scrollEl = document.getElementById('editor_sdk');
+                        if (!scrollEl || !scrollEl.contains(e.target)) return;
+                        var hbar = document.querySelector('#editor_sdk .asc-scrollbar-horizontal, .ws-scrollbar-h');
+                        if (hbar && typeof hbar.scrollLeft === 'number') {
+                            hbar.scrollLeft += e.deltaY;
+                        }
+                    }, { passive: true, capture: true });
+                }
+            } catch (_e) {}
+        }
+
+        function _updateAutoSaveTimer(modeOrMinutes) {
             if (autoSaveTimerId) {
                 clearInterval(autoSaveTimerId);
                 autoSaveTimerId = null;
             }
-            var mins = parseInt(minutes, 10);
-            if (isNaN(mins) || mins <= 0) return;
+            _clearRealtimeSaveTimers();
+
+            if (modeOrMinutes === 'realtime') {
+                autoSaveState.mode = 'realtime';
+                autoSaveState.minutes = 0;
+                _attachEditorLifecycleHooks();
+                _emitAutoSaveUi('ready', '自动保存 · 实时');
+                return;
+            }
+            var mins = parseInt(modeOrMinutes, 10);
+            if (isNaN(mins) || mins <= 0) {
+                autoSaveState.mode = 'off';
+                autoSaveState.minutes = 0;
+                _emitAutoSaveUi('off', '自动保存 关');
+                return;
+            }
+            autoSaveState.mode = 'interval';
+            autoSaveState.minutes = mins;
+            _emitAutoSaveUi('interval', '自动保存 ' + mins + 'm');
             autoSaveTimerId = setInterval(function () {
-                try {
-                    var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
-                    if (!mainCtrl || !mainCtrl.appOptions || !mainCtrl.appOptions.isEdit) return;
-                    if (!mainCtrl.api || typeof mainCtrl.api.asc_isDocumentModified !== 'function') return;
-                    if (!mainCtrl.api.asc_isDocumentModified()) return;
-                    // Only auto-save existing saved local files (never pop a Save dialog for blank untitled files).
-                    var docUrl = mainCtrl.editorConfig && mainCtrl.editorConfig.document && mainCtrl.editorConfig.document.url;
-                    if (!docUrl || docUrl === '_offline_') return;
-                    mainCtrl.api.asc_Save();
-                } catch (_e) {}
+                _executeAutoSaveNow(true);
             }, mins * 60000);
+        }
+
+        function _configureAutoSaveFromPrefs(prefs) {
+            var p = prefs || {};
+            if (p.autoSaveEnabled === false) {
+                _updateAutoSaveTimer(0);
+                return;
+            }
+            var raw = p.autoSaveInterval;
+            if (raw === undefined || raw === null || raw === '' || String(raw) === 'realtime') {
+                _updateAutoSaveTimer('realtime');
+                return;
+            }
+            var mins = parseInt(raw, 10);
+            _updateAutoSaveTimer(!isNaN(mins) && mins > 0 ? mins : 'realtime');
+        }
+
+        function _handleTrackpadZoomDelta(zDelta) {
+            try {
+                if (isNaN(zDelta) || Math.abs(zDelta) < 0.001) return;
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api) return;
+                var scale = Math.exp(zDelta);
+                if (typeof api.asc_getZoom === 'function' && typeof api.asc_setZoom === 'function') {
+                    var curZoom = api.asc_getZoom();
+                    if (typeof curZoom === 'number' && curZoom > 0) {
+                        var nextZoom = Math.max(0.25, Math.min(5.0, curZoom * scale));
+                        nextZoom = Math.round(nextZoom * 100) / 100;
+                        if (Math.abs(nextZoom - curZoom) >= 0.01) {
+                            api.asc_setZoom(nextZoom);
+                            _showGestureHud('缩放 ' + Math.round(nextZoom * 100) + '%');
+                        }
+                    }
+                } else if (typeof api.zoom === 'function') {
+                    var curPct = autoSaveState.trackedZoomPct;
+                    if (!curPct || curPct <= 0) {
+                        var zEl = document.querySelector('.statusbar #label-zoom, #status-label-zoom');
+                        var m = zEl && zEl.textContent && /(\d+)\s*%/.exec(zEl.textContent);
+                        curPct = m ? parseInt(m[1], 10) : 100;
+                    }
+                    var nextPct = Math.max(25, Math.min(500, Math.round(curPct * scale)));
+                    if (nextPct !== curPct) {
+                        autoSaveState.trackedZoomPct = nextPct;
+                        autoSaveState.trackedZoomType = 0;
+                        api.zoom(nextPct);
+                        _showGestureHud('缩放 ' + nextPct + '%');
+                    }
+                }
+            } catch (_e) {}
+        }
+
+        function _handleTrackpadSmartZoom() {
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api) return;
+                if (window.SSE && typeof api.asc_getZoom === 'function' && typeof api.asc_setZoom === 'function') {
+                    var cur = api.asc_getZoom() || 1.0;
+                    var target = Math.abs(cur - 1.0) > 0.06 ? 1.0 : 1.35;
+                    api.asc_setZoom(target);
+                    _showGestureHud(target === 1.0 ? '缩放 100%' : '智能缩放 135%');
+                } else if (window.PE && typeof api.zoomFitToPage === 'function' && typeof api.zoom === 'function') {
+                    if (autoSaveState.trackedZoomType === 2) {
+                        api.zoomCustomMode && api.zoomCustomMode();
+                        api.zoom(100);
+                        autoSaveState.trackedZoomPct = 100;
+                        autoSaveState.trackedZoomType = 0;
+                        _showGestureHud('缩放 100%');
+                    } else {
+                        api.zoomFitToPage();
+                        autoSaveState.trackedZoomType = 2;
+                        _showGestureHud('适合整页');
+                    }
+                } else if (typeof api.zoomFitToWidth === 'function' && typeof api.zoom === 'function') {
+                    if (autoSaveState.trackedZoomType === 1) {
+                        api.zoomCustomMode && api.zoomCustomMode();
+                        api.zoom(100);
+                        autoSaveState.trackedZoomPct = 100;
+                        autoSaveState.trackedZoomType = 0;
+                        _showGestureHud('缩放 100%');
+                    } else {
+                        api.zoomFitToWidth();
+                        autoSaveState.trackedZoomType = 1;
+                        _showGestureHud('适合宽度');
+                    }
+                }
+            } catch (_e) {}
+        }
+
+        function _handleTrackpadRotate(deg) {
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api) return;
+                if (window.PDFE && typeof api.asc_RotatePage === 'function' && typeof api.getCurrentPage === 'function') {
+                    var page = api.getCurrentPage();
+                    if (typeof api.asc_CanRotatePages === 'function' && !api.asc_CanRotatePages([page])) return;
+                    api.asc_RotatePage(deg > 0 ? 90 : -90, [page]);
+                    _showGestureHud(deg > 0 ? '页面顺时针旋转 90°' : '页面逆时针旋转 90°');
+                }
+            } catch (_e) {}
+        }
+
+        function _handleTrackpadSwipe(dir) {
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api) return;
+                var step = (dir === 'prev') ? -1 : 1;
+                if (window.SSE) {
+                    var tabs = Array.prototype.slice.call(document.querySelectorAll('#sheet-tab-bar .sheet-tab, .sheet-tabs .tab-sheet, #worksheets .item'));
+                    var visible = tabs.filter(function (el) { return el.offsetParent !== null; });
+                    var activeIdx = visible.findIndex(function (el) { return el.classList.contains('active') || el.classList.contains('selected'); });
+                    if (activeIdx >= 0) {
+                        var nextIdx = activeIdx + step;
+                        if (nextIdx >= 0 && nextIdx < visible.length) {
+                            visible[nextIdx].click();
+                            var sheetLabel = (visible[nextIdx].textContent || '').trim();
+                            if (sheetLabel) _showGestureHud('工作表：' + sheetLabel);
+                        }
+                    }
+                } else if (typeof api.goToPage === 'function' && typeof api.getCurrentPage === 'function') {
+                    var curPage = api.getCurrentPage();
+                    var totalPages = (typeof api.getCountPages === 'function') ? api.getCountPages() : 99999;
+                    var targetPage = Math.max(0, Math.min(totalPages - 1, curPage + step));
+                    if (targetPage !== curPage) {
+                        api.goToPage(targetPage);
+                        var noun = window.PE ? '幻灯片 ' : '第 ';
+                        var suffix = window.PE ? '' : ' 页';
+                        _showGestureHud(noun + (targetPage + 1) + (totalPages < 99999 ? (' / ' + totalPages) : '') + suffix);
+                    }
+                }
+            } catch (_e) {}
         }
 
         _syncDocCenterPrefs();
@@ -1245,21 +1683,16 @@ define([
                     _toggleWoShortcutsModal();
                 } else
                 if (/doccenter:zoom:delta/.test(cmd)) {
-                    try {
-                        var zDelta = parseFloat(param);
-                        var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
-                        var api = mainCtrl && mainCtrl.api;
-                        if (api && typeof api.asc_getZoom === 'function' && typeof api.asc_setZoom === 'function' && !isNaN(zDelta)) {
-                            var curZoom = api.asc_getZoom();
-                            if (typeof curZoom === 'number' && curZoom > 0) {
-                                var nextZoom = Math.max(0.25, Math.min(5.0, curZoom * (1 + zDelta)));
-                                nextZoom = Math.round(nextZoom * 100) / 100;
-                                if (Math.abs(nextZoom - curZoom) >= 0.01) {
-                                    api.asc_setZoom(nextZoom);
-                                }
-                            }
-                        }
-                    } catch (_e) {}
+                    _handleTrackpadZoomDelta(parseFloat(param));
+                } else
+                if (/doccenter:gesture:smartzoom/.test(cmd)) {
+                    _handleTrackpadSmartZoom();
+                } else
+                if (/doccenter:gesture:rotate/.test(cmd)) {
+                    _handleTrackpadRotate(parseInt(param, 10) || 90);
+                } else
+                if (/doccenter:gesture:swipe/.test(cmd)) {
+                    _handleTrackpadSwipe(String(param || 'next'));
                 }
             };
 
@@ -1272,9 +1705,14 @@ define([
             }
 
             native.execCommand('webapps:features', JSON.stringify(features));
-            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); }, 60);
-            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); }, 450);
-            setTimeout(function () { _mountWoShortcutsHint(); }, 1400);
+            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); _attachEditorLifecycleHooks(); }, 60);
+            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); _attachEditorLifecycleHooks(); }, 450);
+            setTimeout(function () { _mountWoShortcutsHint(); _attachEditorLifecycleHooks(); }, 1400);
+            Common.NotificationCenter && Common.NotificationCenter.on('document:ready', function () {
+                _attachEditorLifecycleHooks();
+                var _bootPrefs = (window.RendererProcessVariable && window.RendererProcessVariable.docCenterPrefs) || {};
+                _configureAutoSaveFromPrefs(_bootPrefs);
+            });
             Common.NotificationCenter && Common.NotificationCenter.on('uitheme:changed', function () {
                 setTimeout(function () { _applyWoEditorAppearance(); }, 30);
             });

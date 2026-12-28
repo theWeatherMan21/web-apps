@@ -73,6 +73,230 @@ define([
             helpUrl,
             autoSaveTimerId = null;
 
+        var WO_PALETTES = {
+            hermes:     { light: ['#ffffff', '#eef0f8', '#f6f7fc', '#121322', '#565878', 'rgba(18,20,38,0.11)', '#0000f2', '#f2f2f2', '#e4e7fb', 'rgba(18,20,38,0.07)'],
+                          dark:  ['#0d0d1c', '#0a0a17', '#141428', '#f2f2f2', '#9b9cb8', 'rgba(255,255,255,0.11)', '#8585ff', '#0b0b24', '#1d1d42', 'rgba(255,255,255,0.09)'] },
+            pine:       { light: ['#ffffff', '#ececef', '#f8f8fa', '#1d1d1f', '#6e6e73', '#d8d8dc', '#007aff', '#ffffff', '#e5f1ff', 'rgba(0,0,0,0.07)'],
+                          dark:  ['#1e1e1e', '#252527', '#242426', '#f5f5f7', '#98989d', 'rgba(255,255,255,0.11)', '#0a84ff', '#ffffff', '#13335a', 'rgba(255,255,255,0.11)'] },
+            github:     { light: ['#ffffff', '#f6f8fa', '#ffffff', '#1f2328', '#57606a', '#d0d7de', '#0969da', '#ffffff', '#ddedff', '#e4edf7'],
+                          dark:  ['#0d1117', '#010409', '#161b22', '#e6edf3', '#9da7b3', '#30363d', '#58a6ff', '#0d1117', '#172b46', '#18263a'] },
+            vscode:     { light: ['#ffffff', '#f8f8f8', '#ffffff', '#1f1f1f', '#616161', '#e5e5e5', '#005fb8', '#ffffff', '#e5ebf1', '#e8e8e8'],
+                          dark:  ['#1f1f1f', '#181818', '#252526', '#cccccc', '#adadad', '#383838', '#4ea6f0', '#080d12', '#04395e', '#313137'] },
+            dracula:    { light: ['#fffbeb', '#f2e9d2', '#fff6df', '#1f1f1f', '#625c44', '#ded5be', '#644ac9', '#ffffff', '#eae2fa', '#ece3d0'],
+                          dark:  ['#282a36', '#21222c', '#2c2e3b', '#f8f8f2', '#c1c4da', '#494b5e', '#bd93f9', '#282a36', '#44475a', '#3c3950'] },
+            catppuccin: { light: ['#eff1f5', '#e6e9ef', '#f7f8fb', '#4c4f69', '#5c5f77', '#ccd0da', '#8839ef', '#ffffff', '#e8def7', '#dce0e8'],
+                          dark:  ['#1e1e2e', '#181825', '#242437', '#cdd6f4', '#bac2de', '#45475a', '#cba6f7', '#1e1e2e', '#36334d', '#313244'] },
+            solarized:  { light: ['#fdf6e3', '#eee8d5', '#fdf6e3', '#073642', '#455e65', '#d8d0bb', '#006c75', '#ffffff', '#e9ede0', '#e7e5d5'],
+                          dark:  ['#002b36', '#00242e', '#073642', '#fdf6e3', '#9cb1b1', '#2b4b56', '#63c7c8', '#002b36', '#164651', '#123e48'] },
+            nord:       { light: ['#eceff4', '#e5e9f0', '#f8f9fb', '#2e3440', '#4c566a', '#c4ccd8', '#426580', '#ffffff', '#d9e5f0', '#d8dee9'],
+                          dark:  ['#2e3440', '#252a33', '#3b4252', '#eceff4', '#c5cedc', '#4c566a', '#88c0d0', '#2e3440', '#414f65', '#3b495d'] },
+            tokyo:      { light: ['#e1e2e7', '#d5d6db', '#e7e8ed', '#343b58', '#4d5579', '#b9bdcf', '#2959aa', '#ffffff', '#d4dff7', '#cbd2e5'],
+                          dark:  ['#1a1b26', '#16161e', '#202231', '#c0caf5', '#a9b1d6', '#383d57', '#7aa2f7', '#1a1b26', '#283456', '#252e48'] },
+            blue:       { light: ['#fcfdff', '#edf3fa', '#ffffff', '#17263a', '#4c6076', '#d6e2ef', '#285b90', '#ffffff', '#e6effb', '#dfeaf8'],
+                          dark:  ['#101725', '#151f30', '#1b273a', '#eaf2ff', '#afbed4', '#334563', '#a7caff', '#162744', '#223a59', '#233b5c'] },
+            sand:       { light: ['#fffdf8', '#f6eee0', '#fffaf0', '#30251e', '#695647', '#e6d8c6', '#814b31', '#ffffff', '#f5e8d7', '#f0e0cd'],
+                          dark:  ['#1b1613', '#231c17', '#2b221c', '#f4ece2', '#c9b8a9', '#4a3a30', '#f0bb94', '#322117', '#423022', '#493327'] }
+        };
+        var WO_ACCENTS = {
+            nous:   ['#0000f2', '#f2f2f2', '#0000f2', '#8585ff'],
+            violet: ['#6d28d9', '#f2f2f2', '#6d28d9', '#b79cff'],
+            pink:   ['#b0124f', '#f2f2f2', '#b0124f', '#ff80b0'],
+            red:    ['#c40d0d', '#f2f2f2', '#b00c0c', '#ff8080'],
+            orange: ['#a33f00', '#f2f2f2', '#a33f00', '#ff9a52'],
+            yellow: ['#f2f200', '#0b0b24', '#666000', '#f2f200'],
+            green:  ['#00f279', '#0b0b24', '#086b36', '#3fd68a'],
+            cyan:   ['#00f2f2', '#0b0b24', '#00696b', '#00f2f2']
+        };
+
+        function _ensureWoEditorStyleTag() {
+            var styleEl = document.getElementById('dc-wo-editor-skin');
+            if (styleEl) return styleEl;
+            styleEl = document.createElement('style');
+            styleEl.id = 'dc-wo-editor-skin';
+            styleEl.textContent = [
+                '@keyframes dcWoMenuIn { from { opacity: 0; transform: scale(0.965) translateY(-3px); } to { opacity: 1; transform: scale(1) translateY(0); } }',
+                '@keyframes dcWoDialogIn { from { opacity: 0; transform: scale(0.95) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }',
+                '@keyframes dcWoPanelIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }',
+                ':root[data-wo-palette] {',
+                '  --wo-ease: cubic-bezier(0.22, 1, 0.36, 1);',
+                '  --background-normal: var(--wo-sidebar) !important;',
+                '  --background-toolbar: var(--wo-panel) !important;',
+                '  --background-toolbar-tab: var(--wo-sidebar) !important;',
+                '  --background-toolbar-additional: var(--wo-sidebar) !important;',
+                '  --background-pane: var(--wo-panel) !important;',
+                '  --background-pane-additional: var(--wo-sidebar) !important;',
+                '  --background-accent-button: var(--wo-primary) !important;',
+                '  --background-primary-dialog-button: var(--wo-primary) !important;',
+                '  --highlight-button-hover: var(--wo-nav) !important;',
+                '  --highlight-button-pressed: var(--wo-selected) !important;',
+                '  --border-toolbar: var(--wo-border) !important;',
+                '  --border-divider: var(--wo-border) !important;',
+                '  --border-control-focus: var(--wo-primary) !important;',
+                '  --text-normal: var(--wo-text) !important;',
+                '  --text-secondary: var(--wo-muted) !important;',
+                '  --text-link: var(--wo-accent-ink) !important;',
+                '  --highlight-toolbar-tab-underline-document: var(--wo-primary) !important;',
+                '  --highlight-toolbar-tab-underline-spreadsheet: var(--wo-primary) !important;',
+                '  --highlight-toolbar-tab-underline-presentation: var(--wo-primary) !important;',
+                '  --highlight-toolbar-tab-underline-pdf: var(--wo-primary) !important;',
+                '  --highlight-toolbar-tab-underline-visio: var(--wo-primary) !important;',
+                '  --toolbar-header-document: var(--wo-primary) !important;',
+                '  --toolbar-header-spreadsheet: var(--wo-primary) !important;',
+                '  --toolbar-header-presentation: var(--wo-primary) !important;',
+                '  --toolbar-header-pdf: var(--wo-primary) !important;',
+                '  --toolbar-header-visio: var(--wo-primary) !important;',
+                '}',
+                ':root[data-wo-palette] body, :root[data-wo-palette] .ribbons, :root[data-wo-palette] .modal-dlg, :root[data-wo-palette] .dropdown-menu {',
+                '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif !important;',
+                '  -webkit-font-smoothing: antialiased;',
+                '}',
+                ':root[data-wo-palette] .ribbons, :root[data-wo-palette] #toolbar {',
+                '  background: var(--wo-sidebar) !important;',
+                '}',
+                ':root[data-wo-palette] .toolbar__panel, :root[data-wo-palette] .box-panels {',
+                '  background: var(--wo-panel) !important;',
+                '  border-radius: 10px !important;',
+                '  box-shadow: var(--wo-shadow-toolbar) !important;',
+                '}',
+                ':root[data-wo-palette] #statusbar {',
+                '  background: var(--wo-sidebar) !important;',
+                '  border-top: 1px solid var(--wo-border) !important;',
+                '}',
+                ':root[data-wo-palette] #right-menu, :root[data-wo-palette] .right-menu-panel {',
+                '  background: var(--wo-sidebar) !important;',
+                '  border-left: 1px solid var(--wo-border) !important;',
+                '}',
+                ':root[data-wo-palette][data-wo-glass] .dropdown-menu, :root[data-wo-palette][data-wo-glass] .modal-dlg, :root[data-wo-palette][data-wo-glass] .popover, :root[data-wo-palette][data-wo-glass] .tooltip {',
+                '  background: color-mix(in srgb, var(--wo-panel) 88%, transparent) !important;',
+                '  backdrop-filter: blur(22px) saturate(160%) !important;',
+                '  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;',
+                '  border: 1px solid var(--wo-border) !important;',
+                '  border-radius: 10px !important;',
+                '  box-shadow: var(--wo-shadow-panel) !important;',
+                '}',
+                ':root[data-wo-palette][data-wo-glass][data-wo-glass-scope="window"] .toolbar__panel, :root[data-wo-palette][data-wo-glass][data-wo-glass-scope="window"] .box-panels {',
+                '  background: color-mix(in srgb, var(--wo-panel) var(--wo-glass-keep, 74%), transparent) !important;',
+                '  backdrop-filter: blur(18px) saturate(150%) !important;',
+                '  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;',
+                '}',
+                ':root[data-wo-palette="hermes"] .box-formula:focus-within, :root[data-wo-palette="hermes"] .modal-dlg {',
+                '  position: relative;',
+                '}',
+                ':root[data-wo-palette="hermes"] .box-formula:focus-within::after {',
+                '  content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 1.5px; border-radius: 999px; pointer-events: none;',
+                '  background: linear-gradient(90deg, var(--wo-primary), #8585ff, #c026d3, #f27900, #ddd61c);',
+                '}',
+                ':root[data-wo-palette] .btn, :root[data-wo-palette] .btn-toolbar, :root[data-wo-palette] .ribbons .tab a {',
+                '  border-radius: 6px !important;',
+                '}',
+                ':root[data-wo-palette][data-wo-animations="true"] .btn, :root[data-wo-palette][data-wo-animations="true"] .btn-toolbar, :root[data-wo-palette][data-wo-animations="true"] .ribbons .tab a, :root[data-wo-palette][data-wo-animations="true"] .dropdown-menu li > a {',
+                '  transition: background-color 140ms var(--wo-ease), color 140ms var(--wo-ease), border-color 140ms var(--wo-ease), box-shadow 140ms var(--wo-ease), transform 120ms var(--wo-ease) !important;',
+                '}',
+                ':root[data-wo-palette][data-wo-animations="true"] .btn:not(.disabled):active, :root[data-wo-palette][data-wo-animations="true"] .btn-toolbar:not(.disabled):active {',
+                '  transform: scale(0.96);',
+                '}',
+                ':root[data-wo-palette][data-wo-animations="true"] .dropdown-menu.open, :root[data-wo-palette][data-wo-animations="true"] .open > .dropdown-menu {',
+                '  animation: dcWoMenuIn 150ms var(--wo-ease) both;',
+                '}',
+                ':root[data-wo-palette][data-wo-animations="true"] .modal-dlg {',
+                '  animation: dcWoDialogIn 190ms var(--wo-ease) both;',
+                '}',
+                ':root[data-wo-palette][data-wo-animations="true"] .plugin-panel.active {',
+                '  animation: dcWoPanelIn 200ms var(--wo-ease) both;',
+                '}',
+                '@media (prefers-reduced-motion: reduce) { :root[data-wo-palette] * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }'
+            ].join('\n');
+            (document.head || document.documentElement).appendChild(styleEl);
+            return styleEl;
+        }
+
+        function _applyWoEditorAppearance(overridePrefs) {
+            try {
+                var prefs = (overridePrefs && typeof overridePrefs === 'object') ? overridePrefs : _getDocCenterPrefs();
+                var palette = String((prefs && prefs.woPalette) || 'hermes');
+                if (!WO_PALETTES[palette]) palette = 'hermes';
+                var accent = String((prefs && prefs.woAccent) || 'nous');
+                if (!WO_ACCENTS[accent]) accent = 'nous';
+                var glassScope = String((prefs && prefs.woGlassScope) || 'sidebar');
+                var glassMaterial = String((prefs && prefs.woGlassMaterial) || 'liquid-glass');
+                var rawInt = parseInt(prefs && prefs.woGlassIntensity !== undefined ? prefs.woGlassIntensity : '32', 10);
+                var glassIntensity = isNaN(rawInt) ? 32 : Math.max(0, Math.min(80, rawInt));
+                var animations = !(prefs && prefs.woAnimations === false);
+
+                var isDark = false;
+                if (document.body && document.body.classList.contains('theme-type-dark')) {
+                    isDark = true;
+                } else if (Common.UI && Common.UI.Themes && typeof Common.UI.Themes.currentThemeType === 'function') {
+                    isDark = Common.UI.Themes.currentThemeType() === 'dark';
+                }
+                var mode = isDark ? 'dark' : 'light';
+                var p = WO_PALETTES[palette][mode];
+                var a = WO_ACCENTS[accent];
+                var primary = palette === 'hermes' ? a[0] : p[6];
+                var primaryOn = palette === 'hermes' ? a[1] : p[7];
+                var accentInk = palette === 'hermes' ? (isDark ? a[3] : a[2]) : p[6];
+
+                _ensureWoEditorStyleTag();
+                var root = document.documentElement;
+                root.setAttribute('data-wo-palette', palette);
+                root.setAttribute('data-wo-appearance', mode);
+                root.setAttribute('data-wo-accent', accent);
+                root.setAttribute('data-wo-animations', animations ? 'true' : 'false');
+
+                var glassActive = glassScope !== 'off' && glassIntensity > 0;
+                if (glassActive) {
+                    root.setAttribute('data-wo-glass', '');
+                    root.setAttribute('data-wo-glass-scope', glassScope);
+                    root.style.setProperty('--wo-glass-keep', Math.max(30, 100 - glassIntensity) + '%');
+                } else {
+                    root.removeAttribute('data-wo-glass');
+                    root.removeAttribute('data-wo-glass-scope');
+                    root.style.removeProperty('--wo-glass-keep');
+                }
+
+                root.style.setProperty('--wo-canvas', p[0]);
+                root.style.setProperty('--wo-sidebar', p[1]);
+                root.style.setProperty('--wo-panel', p[2]);
+                root.style.setProperty('--wo-text', p[3]);
+                root.style.setProperty('--wo-muted', p[4]);
+                root.style.setProperty('--wo-border', p[5]);
+                root.style.setProperty('--wo-primary', primary);
+                root.style.setProperty('--wo-primary-on', primaryOn);
+                root.style.setProperty('--wo-accent-ink', accentInk);
+                root.style.setProperty('--wo-selected', p[8]);
+                root.style.setProperty('--wo-nav', p[9]);
+                root.style.setProperty('--wo-shadow-panel', isDark
+                    ? '0 12px 32px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.08)'
+                    : '0 2px 10px rgba(18,20,38,0.08), 0 18px 36px rgba(18,20,38,0.14)');
+                root.style.setProperty('--wo-shadow-toolbar', isDark
+                    ? '0 2px 10px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.06)'
+                    : '0 1px 3px rgba(18,20,38,0.07), 0 4px 12px rgba(18,20,38,0.05)');
+
+                var appearanceSnap = {
+                    woPalette: palette,
+                    woAccent: accent,
+                    woAccentHex: a[0],
+                    woGlassScope: glassScope,
+                    woGlassMaterial: glassMaterial,
+                    woGlassIntensity: String(glassIntensity),
+                    woAnimations: animations,
+                    appearance: mode
+                };
+                try { window.localStorage.setItem('dc-wo-appearance', JSON.stringify(appearanceSnap)); } catch (_e) {}
+
+                // Broadcast live appearance to all mounted plugin iframes (Mail Radar, ShipTrack, etc.)
+                var frames = document.querySelectorAll('iframe');
+                for (var fi = 0; fi < frames.length; fi++) {
+                    try {
+                        frames[fi].contentWindow && frames[fi].contentWindow.postMessage({
+                            type: 'dc:wo-appearance',
+                            appearance: appearanceSnap
+                        }, '*');
+                    } catch (_e) {}
+                }
+            } catch (_e) {}
+        }
+
         function _getDocCenterPrefs() {
             var vars = nativevars || window.RendererProcessVariable;
             return (vars && vars.docCenterPrefs && typeof vars.docCenterPrefs === 'object') ? vars.docCenterPrefs : {};
@@ -362,6 +586,7 @@ define([
             window.RendererProcessVariable.docCenterPrefs = prefs;
             nativevars = window.RendererProcessVariable;
             _syncDocCenterPrefs(true);
+            _applyWoEditorAppearance(prefs);
 
             try {
                 if (prefs.tabStyle && Common.UI && Common.UI.TabStyler && Common.UI.TabStyler.setStyle) {
@@ -581,6 +806,7 @@ define([
                 } else
                 if (/theme:changed/.test(cmd)) {
                     Common.UI.Themes.setTheme(param, "native");
+                    setTimeout(function () { _applyWoEditorAppearance(); }, 30);
                 } else
                 if (/^uitheme:added/.test(cmd)) {
                     if ( !nativevars.localthemes )
@@ -609,8 +835,10 @@ define([
                     if ( opts.theme && opts.theme.system ) {
                         window.RendererProcessVariable.theme.system = opts.theme.system;
 
-                        if ( Common.UI.Themes.currentThemeId() == 'theme-system' )
+                        if ( Common.UI.Themes.currentThemeId() == 'theme-system' ) {
                             Common.UI.Themes.refreshTheme(true, 'native');
+                            setTimeout(function () { _applyWoEditorAppearance(); }, 30);
+                        }
                     }
                     if ( opts.docCenterPrefs && typeof opts.docCenterPrefs === 'object' ) {
                         _applyLiveDocCenterPrefs(opts.docCenterPrefs);
@@ -682,6 +910,11 @@ define([
             }
 
             native.execCommand('webapps:features', JSON.stringify(features));
+            setTimeout(function () { _applyWoEditorAppearance(); }, 60);
+            setTimeout(function () { _applyWoEditorAppearance(); }, 450);
+            Common.NotificationCenter && Common.NotificationCenter.on('uitheme:changed', function () {
+                setTimeout(function () { _applyWoEditorAppearance(); }, 30);
+            });
 
             window.onupdaterecents = function (params) {
                 recents = _parseRecents(params);

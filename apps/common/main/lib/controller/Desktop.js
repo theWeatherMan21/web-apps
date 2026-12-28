@@ -321,7 +321,13 @@ define([
                 '  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);',
                 '  transition: opacity 150ms ease, transform 150ms ease;',
                 '}',
-                '#dc-gesture-hud.show { opacity: 1; transform: translateX(-50%) translateY(0); }'
+                '#dc-gesture-hud.show { opacity: 1; transform: translateX(-50%) translateY(0); }',
+                '#editor_sdk.dc-pinch-zooming { overflow: hidden !important; }',
+                '#editor_sdk.dc-pinch-zooming canvas {',
+                '  transform: scale(var(--dc-pinch-scale, 1)) translateZ(0);',
+                '  transform-origin: var(--dc-pinch-origin, 0 0);',
+                '  will-change: transform;',
+                '}'
             ].join('\n');
             (document.head || document.documentElement).appendChild(styleEl);
             return styleEl;
@@ -1399,6 +1405,117 @@ define([
             _updateAutoSaveTimer(!isNaN(mins) && mins > 0 ? mins : 'realtime');
         }
 
+        var _pinchState = {
+            active: false,
+            startZoom: 1.0,
+            targetZoom: 1.0,
+            rafId: 0,
+            commitTimer: null
+        };
+
+        function _getCurrentEditorZoomFloat(api) {
+            if (!api) return 1.0;
+            if (typeof api.asc_getZoom === 'function') {
+                var z = api.asc_getZoom();
+                if (typeof z === 'number' && z > 0) return z;
+            }
+            var curPct = autoSaveState.trackedZoomPct;
+            if (!curPct || curPct <= 0) {
+                var zEl = document.querySelector('.statusbar #label-zoom, #status-label-zoom');
+                var m = zEl && zEl.textContent && /(\d+)\s*%/.exec(zEl.textContent);
+                curPct = m ? parseInt(m[1], 10) : 100;
+            }
+            return Math.max(0.25, Math.min(5.0, curPct / 100));
+        }
+
+        function _commitTrackpadPinch() {
+            if (_pinchState.commitTimer) { clearTimeout(_pinchState.commitTimer); _pinchState.commitTimer = null; }
+            if (_pinchState.rafId) { cancelAnimationFrame(_pinchState.rafId); _pinchState.rafId = 0; }
+            if (!_pinchState.active) return;
+            _pinchState.active = false;
+
+            var finalZoom = _pinchState.targetZoom;
+            var startZoom = _pinchState.startZoom;
+            var sdkEl = document.getElementById('editor_sdk');
+
+            try {
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (api && Math.abs(finalZoom - startZoom) >= 0.008) {
+                    if (typeof api.asc_setZoom === 'function') {
+                        var rounded = Math.round(finalZoom * 100) / 100;
+                        api.asc_setZoom(rounded);
+                        _showGestureHud('缩放 ' + Math.round(rounded * 100) + '%');
+                    } else if (typeof api.zoom === 'function') {
+                        var nextPct = Math.max(25, Math.min(500, Math.round(finalZoom * 100)));
+                        autoSaveState.trackedZoomPct = nextPct;
+                        autoSaveState.trackedZoomType = 0;
+                        api.zoom(nextPct);
+                        _showGestureHud('缩放 ' + nextPct + '%');
+                    }
+                }
+            } catch (_e) {}
+
+            // Clear GPU preview transform cleanly on next frame after crisp redraw
+            requestAnimationFrame(function () {
+                if (sdkEl) {
+                    sdkEl.classList.remove('dc-pinch-zooming');
+                    sdkEl.style.removeProperty('--dc-pinch-scale');
+                    sdkEl.style.removeProperty('--dc-pinch-origin');
+                }
+            });
+        }
+
+        function _handleTrackpadPinch(rawParam) {
+            try {
+                var payload = typeof rawParam === 'string' ? JSON.parse(rawParam) : rawParam;
+                if (!payload || typeof payload.ratio !== 'number' || isNaN(payload.ratio)) return;
+                var phase = payload.phase || 'changed';
+                var sdkEl = document.getElementById('editor_sdk');
+                var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                var api = mainCtrl && mainCtrl.api;
+                if (!api) return;
+
+                if (phase === 'began' || !_pinchState.active) {
+                    if (_pinchState.commitTimer) { clearTimeout(_pinchState.commitTimer); _pinchState.commitTimer = null; }
+                    _pinchState.active = true;
+                    _pinchState.startZoom = _getCurrentEditorZoomFloat(api);
+                    _pinchState.targetZoom = _pinchState.startZoom;
+                    _ensureWoEditorStyleTag();
+                    if (sdkEl) {
+                        sdkEl.style.setProperty('--dc-pinch-origin', window.SSE ? '0 0' : '50% 0');
+                        sdkEl.style.setProperty('--dc-pinch-scale', '1');
+                        sdkEl.classList.add('dc-pinch-zooming');
+                    }
+                }
+
+                var nextZoom = Math.max(0.25, Math.min(5.0, _pinchState.startZoom * payload.ratio));
+                _pinchState.targetZoom = nextZoom;
+
+                if (phase === 'ended') {
+                    _commitTrackpadPinch();
+                    return;
+                }
+
+                var visualScale = nextZoom / (_pinchState.startZoom || 1.0);
+                if (!_pinchState.rafId) {
+                    _pinchState.rafId = requestAnimationFrame(function () {
+                        _pinchState.rafId = 0;
+                        if (!_pinchState.active) return;
+                        var el = document.getElementById('editor_sdk');
+                        if (el) {
+                            el.style.setProperty('--dc-pinch-scale', (_pinchState.targetZoom / (_pinchState.startZoom || 1.0)).toFixed(4));
+                        }
+                        _showGestureHud('缩放 ' + Math.round(_pinchState.targetZoom * 100) + '%');
+                    });
+                }
+
+                // Safety auto-commit if gesture ends without an explicit NSEventPhaseEnded
+                if (_pinchState.commitTimer) clearTimeout(_pinchState.commitTimer);
+                _pinchState.commitTimer = setTimeout(_commitTrackpadPinch, 150);
+            } catch (_e) {}
+        }
+
         function _handleTrackpadZoomDelta(zDelta) {
             try {
                 if (isNaN(zDelta) || Math.abs(zDelta) < 0.001) return;
@@ -1681,6 +1798,9 @@ define([
                 } else
                 if (/doccenter:shortcuts:toggle/.test(cmd)) {
                     _toggleWoShortcutsModal();
+                } else
+                if (/doccenter:zoom:pinch/.test(cmd)) {
+                    _handleTrackpadPinch(param);
                 } else
                 if (/doccenter:zoom:delta/.test(cmd)) {
                     _handleTrackpadZoomDelta(parseFloat(param));

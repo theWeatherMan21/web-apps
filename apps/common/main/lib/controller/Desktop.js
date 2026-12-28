@@ -204,10 +204,367 @@ define([
                 ':root[data-wo-palette][data-wo-animations="true"] .plugin-panel.active {',
                 '  animation: dcWoPanelIn 200ms var(--wo-ease) both;',
                 '}',
-                '@media (prefers-reduced-motion: reduce) { :root[data-wo-palette] * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }'
+                '@media (prefers-reduced-motion: reduce) { :root[data-wo-palette] * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }',
+                '/* Top-right WO-style Keyboard Shortcuts trigger & frosted modal */',
+                '#dc-btn-shortcuts.dc-wo-sc-btn {',
+                '  display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px;',
+                '  margin-right: 6px; border-radius: 7px; border: 1px solid var(--wo-border);',
+                '  background: color-mix(in srgb, var(--wo-panel) 78%, transparent);',
+                '  color: var(--wo-text); font-size: 11.5px; font-weight: 500; cursor: pointer;',
+                '  vertical-align: middle; line-height: 1; user-select: none;',
+                '  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);',
+                '  transition: background-color 140ms var(--wo-ease), border-color 140ms var(--wo-ease), transform 140ms var(--wo-ease);',
+                '}',
+                '#dc-btn-shortcuts.dc-wo-sc-btn:hover {',
+                '  background: var(--wo-selected); border-color: color-mix(in srgb, var(--wo-primary) 42%, var(--wo-border));',
+                '  color: var(--wo-primary);',
+                '}',
+                '#dc-btn-shortcuts.dc-wo-sc-btn:active { transform: scale(0.96); }',
+                '#dc-btn-shortcuts .dc-wo-sc-kbd {',
+                '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
+                '  font-size: 10.5px; font-weight: 600; opacity: 0.72; letter-spacing: 0.02em;',
+                '}',
+                '#dc-wo-shortcuts-backdrop {',
+                '  position: fixed; inset: 0; z-index: 100020; display: flex; align-items: center; justify-content: center;',
+                '  background: rgba(10, 12, 24, 0.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);',
+                '  padding: 20px; box-sizing: border-box;',
+                '}',
+                '#dc-wo-shortcuts-card {',
+                '  width: min(740px, 94vw); max-height: min(82vh, 720px); display: flex; flex-direction: column;',
+                '  border-radius: 14px; border: 1px solid var(--wo-border);',
+                '  background: color-mix(in srgb, var(--wo-canvas) 92%, transparent);',
+                '  backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);',
+                '  box-shadow: var(--wo-shadow-panel); color: var(--wo-text); overflow: hidden;',
+                '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;',
+                '  animation: dcWoDialogIn 170ms var(--wo-ease) both;',
+                '}',
+                '.dc-sc-head {',
+                '  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;',
+                '  padding: 16px 20px 12px; border-bottom: 1px solid var(--wo-border);',
+                '  background: color-mix(in srgb, var(--wo-panel) 84%, transparent);',
+                '}',
+                '.dc-sc-title-row { display: flex; align-items: center; gap: 8px; }',
+                '.dc-sc-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--wo-text); }',
+                '.dc-sc-badge {',
+                '  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;',
+                '  background: var(--wo-selected); color: var(--wo-primary);',
+                '}',
+                '.dc-sc-sub { margin: 4px 0 0; font-size: 12px; color: var(--wo-muted); }',
+                '.dc-sc-close {',
+                '  border: none; background: transparent; color: var(--wo-muted); width: 28px; height: 28px;',
+                '  border-radius: 7px; font-size: 18px; line-height: 1; cursor: pointer;',
+                '  display: inline-flex; align-items: center; justify-content: center;',
+                '}',
+                '.dc-sc-close:hover { background: var(--wo-nav); color: var(--wo-text); }',
+                '.dc-sc-search-wrap { padding: 10px 20px 8px; border-bottom: 1px solid var(--wo-border); }',
+                '.dc-sc-search {',
+                '  width: 100%; height: 32px; padding: 0 12px; border-radius: 8px; box-sizing: border-box;',
+                '  border: 1px solid var(--wo-border); background: var(--wo-panel); color: var(--wo-text);',
+                '  font-size: 12.5px; outline: none;',
+                '}',
+                '.dc-sc-search:focus { border-color: var(--wo-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wo-primary) 16%, transparent); }',
+                '.dc-sc-body { padding: 14px 20px 18px; overflow-y: auto; flex: 1 1 auto; }',
+                '.dc-sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; }',
+                '@media (max-width: 640px) { .dc-sc-grid { grid-template-columns: minmax(0, 1fr); } }',
+                '.dc-sc-group h3 {',
+                '  margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--wo-muted);',
+                '  letter-spacing: 0.03em;',
+                '}',
+                '.dc-sc-list { margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }',
+                '.dc-sc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; line-height: 1.4; }',
+                '.dc-sc-row dt { color: var(--wo-text); }',
+                '.dc-sc-row dd { margin: 0; flex-shrink: 0; }',
+                '.dc-sc-row kbd {',
+                '  display: inline-block; padding: 1.5px 6.5px; font-size: 11.5px; font-weight: 500;',
+                '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", monospace;',
+                '  color: var(--wo-text); background: var(--wo-panel);',
+                '  border: 1px solid var(--wo-border); border-radius: 5px; white-space: nowrap;',
+                '  box-shadow: inset 0 -1px 0 var(--wo-border);',
+                '}',
+                '.dc-sc-foot {',
+                '  display: flex; align-items: center; justify-content: space-between; gap: 12px;',
+                '  padding: 10px 20px; border-top: 1px solid var(--wo-border);',
+                '  background: color-mix(in srgb, var(--wo-panel) 80%, transparent); font-size: 11.5px; color: var(--wo-muted);',
+                '}',
+                '.dc-sc-custom-btn {',
+                '  border: 1px solid var(--wo-border); background: var(--wo-canvas); color: var(--wo-text);',
+                '  border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 500; cursor: pointer;',
+                '}',
+                '.dc-sc-custom-btn:hover { border-color: var(--wo-primary); color: var(--wo-primary); background: var(--wo-selected); }',
+                '.dc-sc-empty { text-align: center; padding: 28px 0; color: var(--wo-muted); font-size: 13px; }'
             ].join('\n');
             (document.head || document.documentElement).appendChild(styleEl);
             return styleEl;
+        }
+
+        function _getWoShortcutGroups() {
+            var commonWindow = {
+                title: '文件与标签页',
+                items: [
+                    ['保存 / 另存为', '⌘S / ⌘⇧S'],
+                    ['打开文件 / 打印', '⌘O / ⌘P'],
+                    ['撤销 / 重做', '⌘Z / ⌘⇧Z'],
+                    ['上一标签 / 下一标签', '⌘⇧[ / ⌘⇧]'],
+                    ['循环切换标签页', '⌃Tab / ⌃⇧Tab'],
+                    ['恢复最近关闭标签', '⌘⇧T'],
+                    ['在访达中显示当前文件', '⌃⌘R'],
+                    ['偏好设置 / 快捷键速查', '⌘, / ⌘/']
+                ]
+            };
+            if (window.SSE) {
+                return [
+                    {
+                        title: '表格核心与编辑（MS Excel 对齐）',
+                        items: [
+                            ['编辑当前单元格', '⌃U / F2'],
+                            ['单元格内换行', '⌥↵ / ⌃⌥↵'],
+                            ['向下填充 / 向右填充', '⌘D / ⌘R'],
+                            ['仅粘贴数值', '⌘⇧V'],
+                            ['插入当前日期 / 时间', '⌘; / ⌘⇧;'],
+                            ['插入 / 删除行列弹窗', '⌘⇧+ / ⌘⇧-'],
+                            ['查找 / 查找和替换', '⌘F / ⌘⇧H'],
+                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H']
+                        ]
+                    },
+                    {
+                        title: '公式与数据',
+                        items: [
+                            ['自动求和 (AutoSum)', '⌥='],
+                            ['切换绝对引用 ($A$1)', '⌘T / F4'],
+                            ['开关自动筛选', '⌘⇧L'],
+                            ['显示 / 隐藏公式', '⌘`'],
+                            ['套用表格样式', '⌘L'],
+                            ['插入函数 / 全部重算', '⇧F3 / F9']
+                        ]
+                    },
+                    {
+                        title: '格式与排版',
+                        items: [
+                            ['设置单元格格式', '⌘1'],
+                            ['加粗 / 斜体 / 下划线', '⌘B / ⌘I / ⌘U'],
+                            ['删除线', '⌘5'],
+                            ['常规 / 数字 / 货币', '⌘⇧~ / ⌘⇧1 / ⌘⇧4'],
+                            ['百分比 / 日期 / 时间', '⌘⇧5 / ⌘⇧3 / ⌘⇧2'],
+                            ['插入超链接', '⌘K']
+                        ]
+                    },
+                    {
+                        title: '导航与选择',
+                        items: [
+                            ['跳至数据区边界', '⌘ + 方向键'],
+                            ['扩展选区至边界', '⌘⇧ + 方向键'],
+                            ['选中整列 / 整行', '⌃Space / ⇧Space'],
+                            ['切换工作表', '⌘PageUp / ⌘PageDown'],
+                            ['缩放 100% / 放大 / 缩小', '⌘0 / ⌘+ / ⌘-'],
+                            ['触控板缩放', '双指捏合']
+                        ]
+                    },
+                    commonWindow
+                ];
+            }
+            if (window.DE) {
+                return [
+                    {
+                        title: '文字格式（MS Word 对齐）',
+                        items: [
+                            ['加粗 / 斜体 / 下划线', '⌘B / ⌘I / ⌘U'],
+                            ['删除线', '⌘⇧X'],
+                            ['增大 / 减小字号', '⌘] / ⌘['],
+                            ['上标 / 下标', '⌘⇧+ / ⌘.'],
+                            ['清除字符格式', '⌃Space'],
+                            ['复制 / 粘贴格式', '⌥⌘C / ⌥⌘V'],
+                            ['无格式粘贴', '⌘⇧V'],
+                            ['插入超链接', '⌘K']
+                        ]
+                    },
+                    {
+                        title: '段落、标题与查找',
+                        items: [
+                            ['左 / 居中 / 右 / 两端对齐', '⌘L / ⌘E / ⌘R / ⌘J'],
+                            ['应用标题 1 / 2 / 3', '⌥⌘1 / 2 / 3'],
+                            ['项目符号列表', '⌘⇧L'],
+                            ['增加 / 减少缩进', '⌃M / ⌃⇧M'],
+                            ['插入分页符 / 格式标记', '⌘↵ / ⌘⇧8'],
+                            ['查找 / 查找和替换', '⌘F / ⌘⇧H'],
+                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H']
+                        ]
+                    },
+                    commonWindow
+                ];
+            }
+            if (window.PE) {
+                return [
+                    {
+                        title: '幻灯片与放映（PowerPoint 对齐）',
+                        items: [
+                            ['新建幻灯片', '⌘⇧N / ⌃M'],
+                            ['复制选中对象 / 幻灯片', '⌘D'],
+                            ['开始演示放映', '⌘⇧↵'],
+                            ['组合 / 取消组合', '⌘G / ⌘⇧G'],
+                            ['上移 / 下移幻灯片', '⌘↑ / ⌘↓'],
+                            ['查找 / 查找和替换', '⌘F / ⌘⇧H']
+                        ]
+                    },
+                    {
+                        title: '排版与格式',
+                        items: [
+                            ['加粗 / 斜体 / 下划线', '⌘B / ⌘I / ⌘U'],
+                            ['左 / 居中 / 右 / 两端对齐', '⌘L / ⌘E / ⌘R / ⌘J'],
+                            ['复制 / 粘贴格式', '⌥⌘C / ⌥⌘V'],
+                            ['无格式粘贴 / 超链接', '⌘⇧V / ⌘K'],
+                            ['新建批注 / 批注面板', '⌥⌘A / ⌃⌥H']
+                        ]
+                    },
+                    commonWindow
+                ];
+            }
+            return [
+                {
+                    title: '阅读与标注',
+                    items: [
+                        ['查找文本', '⌘F'],
+                        ['缩放 100% / 放大 / 缩小', '⌘0 / ⌘+ / ⌘-'],
+                        ['触控板缩放', '双指捏合'],
+                        ['批注面板', '⌃⌥H']
+                    ]
+                },
+                commonWindow
+            ];
+        }
+
+        function _closeWoShortcutsModal() {
+            var bd = document.getElementById('dc-wo-shortcuts-backdrop');
+            if (bd) {
+                bd.remove();
+                try {
+                    var mc = webapp && webapp.getController && webapp.getController('Main');
+                    mc && mc.api && mc.api.asc_enableKeyEvents && mc.api.asc_enableKeyEvents(true);
+                } catch (_e) {}
+            }
+        }
+
+        function _toggleWoShortcutsModal() {
+            if (document.getElementById('dc-wo-shortcuts-backdrop')) {
+                _closeWoShortcutsModal();
+                return;
+            }
+            _ensureWoEditorStyleTag();
+            try {
+                var mc0 = webapp && webapp.getController && webapp.getController('Main');
+                mc0 && mc0.api && mc0.api.asc_enableKeyEvents && mc0.api.asc_enableKeyEvents(false);
+            } catch (_e) {}
+
+            var groups = _getWoShortcutGroups();
+            var editorLabel = window.SSE ? '表格 · MS Excel 对齐'
+                : window.DE ? '文档 · MS Word 对齐'
+                : window.PE ? '演示 · PowerPoint 对齐'
+                : 'Doc Center · 零冲突';
+
+            var backdrop = document.createElement('div');
+            backdrop.id = 'dc-wo-shortcuts-backdrop';
+            backdrop.innerHTML = [
+                '<div id="dc-wo-shortcuts-card" role="dialog" aria-modal="true" aria-label="键盘快捷键">',
+                '  <div class="dc-sc-head">',
+                '    <div>',
+                '      <div class="dc-sc-title-row">',
+                '        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>',
+                '        <h2 class="dc-sc-title">键盘快捷键</h2>',
+                '        <span class="dc-sc-badge">' + editorLabel + '</span>',
+                '      </div>',
+                '      <p class="dc-sc-sub">与 Microsoft Office for Mac 及 macOS 原生习惯对齐，已消除全部系统与菜单键位冲突。</p>',
+                '    </div>',
+                '    <button type="button" class="dc-sc-close" id="dc-sc-close-btn" aria-label="关闭">×</button>',
+                '  </div>',
+                '  <div class="dc-sc-search-wrap">',
+                '    <input type="text" class="dc-sc-search" id="dc-sc-search-input" placeholder="搜索功能或快捷键（如 填充 / 筛选 / 替换 / ⌘1）..." autocomplete="off" spellcheck="false" />',
+                '  </div>',
+                '  <div class="dc-sc-body" id="dc-sc-body"></div>',
+                '  <div class="dc-sc-foot">',
+                '    <span>按 Esc 或 ⌘/ 关闭 · 全部快捷键已即时生效</span>',
+                '    <button type="button" class="dc-sc-custom-btn" id="dc-sc-custom-btn">自定义快捷键…</button>',
+                '  </div>',
+                '</div>'
+            ].join('');
+
+            function renderGroups(query) {
+                var q = (query || '').trim().toLowerCase();
+                var html = [];
+                groups.forEach(function (g) {
+                    var rows = g.items.filter(function (pair) {
+                        if (!q) return true;
+                        return pair[0].toLowerCase().indexOf(q) !== -1 || pair[1].toLowerCase().indexOf(q) !== -1 || g.title.toLowerCase().indexOf(q) !== -1;
+                    });
+                    if (!rows.length) return;
+                    html.push('<section class="dc-sc-group"><h3>' + g.title + '</h3><dl class="dc-sc-list">');
+                    rows.forEach(function (pair) {
+                        html.push('<div class="dc-sc-row"><dt>' + pair[0] + '</dt><dd><kbd>' + pair[1] + '</kbd></dd></div>');
+                    });
+                    html.push('</dl></section>');
+                });
+                var bodyEl = backdrop.querySelector('#dc-sc-body');
+                bodyEl.innerHTML = html.length
+                    ? '<div class="dc-sc-grid">' + html.join('') + '</div>'
+                    : '<div class="dc-sc-empty">未找到匹配的快捷键</div>';
+            }
+
+            renderGroups('');
+            backdrop.addEventListener('click', function (ev) {
+                if (ev.target === backdrop) _closeWoShortcutsModal();
+            });
+            backdrop.querySelector('#dc-sc-close-btn').addEventListener('click', _closeWoShortcutsModal);
+            var searchInput = backdrop.querySelector('#dc-sc-search-input');
+            searchInput.addEventListener('input', function (ev) { renderGroups(ev.target.value); });
+            var customBtn = backdrop.querySelector('#dc-sc-custom-btn');
+            if (Common && Common.Views && Common.Views.ShortcutsDialog) {
+                customBtn.addEventListener('click', function () {
+                    _closeWoShortcutsModal();
+                    try {
+                        var mainCtrl = webapp && webapp.getController && webapp.getController('Main');
+                        (new Common.Views.ShortcutsDialog({ api: mainCtrl && mainCtrl.api })).show();
+                    } catch (_e) {}
+                });
+            } else {
+                customBtn.style.display = 'none';
+            }
+            document.body.appendChild(backdrop);
+            setTimeout(function () { searchInput && searchInput.focus(); }, 20);
+        }
+
+        function _mountWoShortcutsHint() {
+            if (document.getElementById('dc-btn-shortcuts')) return;
+            var host = document.querySelector('#box-document-title .hedset:last-child') ||
+                       document.querySelector('#box-right-btn-group .hedset:last-child');
+            if (!host) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'dc-btn-shortcuts';
+            btn.className = 'dc-wo-sc-btn';
+            btn.title = '键盘快捷键 · ⌘/';
+            btn.setAttribute('aria-label', '键盘快捷键');
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg><span class="dc-wo-sc-kbd">⌘/</span>';
+            btn.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                _toggleWoShortcutsModal();
+            });
+            host.insertBefore(btn, host.firstChild);
+        }
+
+        if (!window.__dcShortcutsKeyBound) {
+            window.__dcShortcutsKeyBound = true;
+            window.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape' && document.getElementById('dc-wo-shortcuts-backdrop')) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    _closeWoShortcutsModal();
+                    return;
+                }
+                if (ev.metaKey && !ev.ctrlKey && !ev.altKey && !ev.shiftKey && (ev.key === '/' || ev.code === 'Slash')) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    _toggleWoShortcutsModal();
+                }
+            }, true);
         }
 
         function _applyWoEditorAppearance(overridePrefs) {
@@ -882,6 +1239,9 @@ define([
                 if (/file:save/.test(cmd)) {
                     webapp.getController('Main').api.asc_Save();
                 } else
+                if (/doccenter:shortcuts:toggle/.test(cmd)) {
+                    _toggleWoShortcutsModal();
+                } else
                 if (/doccenter:zoom:delta/.test(cmd)) {
                     try {
                         var zDelta = parseFloat(param);
@@ -910,8 +1270,9 @@ define([
             }
 
             native.execCommand('webapps:features', JSON.stringify(features));
-            setTimeout(function () { _applyWoEditorAppearance(); }, 60);
-            setTimeout(function () { _applyWoEditorAppearance(); }, 450);
+            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); }, 60);
+            setTimeout(function () { _applyWoEditorAppearance(); _mountWoShortcutsHint(); }, 450);
+            setTimeout(function () { _mountWoShortcutsHint(); }, 1400);
             Common.NotificationCenter && Common.NotificationCenter.on('uitheme:changed', function () {
                 setTimeout(function () { _applyWoEditorAppearance(); }, 30);
             });

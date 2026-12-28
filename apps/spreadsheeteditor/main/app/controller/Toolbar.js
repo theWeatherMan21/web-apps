@@ -2260,6 +2260,27 @@ define([
 
                         return false;
                     };
+            shortcuts['command+r,ctrl+r'] = function(e) {
+                        var isEditingShape = me.toolbar && me.toolbar.mode && (me.toolbar.mode.isEditDiagram || me.toolbar.mode.isEditOle || me.toolbar.mode.isEditShape || me.toolbar.mode.isEditMailMerge);
+                        var isCellEdit = me.api && typeof me.api.asc_getCellEditMode === 'function' && me.api.asc_getCellEditMode();
+                        if (me.editMode && !isEditingShape && !isCellEdit && me.api && typeof me.api.asc_FillCells === 'function') {
+                            e && e.preventDefault && e.preventDefault();
+                            me.api.asc_FillCells(Asc.c_oAscFillType.fillRight);
+                            Common.NotificationCenter.trigger('edit:complete', me.toolbar);
+                            return false;
+                        }
+                    };
+            shortcuts['command+shift+v,ctrl+shift+v'] = function(e) {
+                        var isCellEdit = me.api && typeof me.api.asc_getCellEditMode === 'function' && me.api.asc_getCellEditMode();
+                        if (me.editMode && !isCellEdit && me.api && typeof me.api.asc_SpecialPaste === 'function' && window.Asc && Asc.SpecialPasteProps && Asc.c_oSpecialPasteProps) {
+                            e && e.preventDefault && e.preventDefault();
+                            var props = new Asc.SpecialPasteProps();
+                            props.asc_setProps(Asc.c_oSpecialPasteProps.pasteOnlyValues);
+                            me.api.asc_SpecialPaste(props, true);
+                            Common.NotificationCenter.trigger('edit:complete', me.toolbar);
+                            return false;
+                        }
+                    };
             Common.util.Shortcuts.delegateShortcuts({shortcuts: shortcuts});
             Common.Utils.injectSvgIcons();
 

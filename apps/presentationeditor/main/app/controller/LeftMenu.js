@@ -137,10 +137,10 @@ define([
             var keymap = {
                 'command+shift+s,ctrl+shift+s': _.bind(this.onShortcut, this, 'save'),
                 'command+f,ctrl+f': _.bind(this.onShortcut, this, 'search'),
-                'ctrl+h': _.bind(this.onShortcut, this, 'replace'),
+                'command+shift+h,ctrl+h': _.bind(this.onShortcut, this, 'replace'),
                 'esc': _.bind(this.onShortcut, this, 'escape'),
                 /** coauthoring begin **/
-                'command+shift+h,ctrl+shift+h': _.bind(this.onShortcut, this, 'comments'),
+                'ctrl+alt+h': _.bind(this.onShortcut, this, 'comments'),
                 /** coauthoring end **/
                 'f1': _.bind(this.onShortcut, this, 'help')
             };

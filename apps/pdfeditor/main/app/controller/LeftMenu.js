@@ -146,7 +146,7 @@ define([
                 'command+f,ctrl+f': _.bind(this.onShortcut, this, 'search'),
                 'esc': _.bind(this.onShortcut, this, 'escape'),
                 /** coauthoring begin **/
-                'command+shift+h,ctrl+shift+h': _.bind(this.onShortcut, this, 'comments'),
+                'ctrl+alt+h': _.bind(this.onShortcut, this, 'comments'),
                 /** coauthoring end **/
                 'f1': _.bind(this.onShortcut, this, 'help')
             };
